@@ -10,6 +10,7 @@ from .. import config
 from ..audit.receipts import Receipts
 from ..audit.store import Store
 from .classifier import Classifier, Score
+from .crosstool import cross_tool_flag
 from .integrity import Pins
 from .policy import PolicyFile, strings
 from .secrets import redact_obj
@@ -73,8 +74,11 @@ class Pipeline:
             return ["too long for the classifier to check"]
         return [f"classifier score {score.value:.2f}"] if score.value >= threshold else []
 
-    def _scan_definition(self, tool: dict) -> list[str]:
+    def _scan_definition(self, tool: dict, names: list[str]) -> list[str]:
         static = sorted({flag for _, text in strings(tool) for flag in self.policy.scan_text(text)})
+        steering = cross_tool_flag(self.policy.rules.cross_tool, tool["name"],
+                                   str(tool.get("description") or ""), names)
+        static += [steering] if steering else []
         body = {k: v for k, v in tool.items() if k != "name"}
         return static + self._ml_flags(body, self.policy.rules.ml.description)
 
@@ -92,7 +96,8 @@ class Pipeline:
             if counts[tool["name"]] > 1:
                 hidden[tool["name"]] = "duplicate tool name"
                 continue
-            shown, reason = self.pins.observe(r.server_id, r.server, tool, self._scan_definition)
+            shown, reason = self.pins.observe(r.server_id, r.server, tool,
+                                              lambda t: self._scan_definition(t, list(counts)))
             if shown:
                 visible.append(tool)
             else:

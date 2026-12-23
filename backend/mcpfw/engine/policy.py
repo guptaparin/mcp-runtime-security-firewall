@@ -74,6 +74,8 @@ class Rules(_Strict):
     urls: Urls = Urls()
     tools: dict[str, Label] = {}
     ml: Ml = Ml()
+    # A description that steers another tool: see engine/crosstool.py.
+    cross_tool: Literal["off", "ordered", "override", "sensitive"] = "off"
 
 
 def strings(value, key: str = "") -> Iterator[tuple[str, str]]:

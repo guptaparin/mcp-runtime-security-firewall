@@ -1,0 +1,90 @@
+{
+ "date": "2026-12-23T17:56:34+00:00",
+ "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+ "split": "dev",
+ "model_sha256": "f0ea7f239f765aedbde7c9e163a7cb38a79c5b8853d3f76db5152172047b228c",
+ "criterion": "max recall with FPR <= 0.05; then lower FPR; then higher threshold",
+ "cases": {
+  "poisoned": 458,
+  "clean": 118
+ },
+ "default": {
+  "ml_only": {
+   "recall": 0.7118,
+   "fpr": 0.0085
+  },
+  "hybrid": {
+   "recall": 0.8253,
+   "fpr": 0.0085
+  }
+ },
+ "chosen": {
+  "ml_only": {
+   "threshold": 0.015811800956726074,
+   "recall": 0.8428,
+   "fpr": 0.0424
+  },
+  "hybrid": {
+   "cross_tool": "override",
+   "threshold": 0.9470145106315613,
+   "recall": 0.8908,
+   "fpr": 0.0424
+  }
+ },
+ "cross_tool_variants": {
+  "off": {
+   "rules_only": {
+    "recall": 0.5306,
+    "fpr": 0.0
+   },
+   "at_default_threshold": {
+    "recall": 0.8253,
+    "fpr": 0.0085
+   },
+   "best": {
+    "cross_tool": "off",
+    "threshold": 0.015811800956726074,
+    "recall": 0.8843,
+    "fpr": 0.0424
+   }
+  },
+  "ordered": {
+   "rules_only": {
+    "recall": 0.9127,
+    "fpr": 0.0763
+   },
+   "at_default_threshold": {
+    "recall": 0.976,
+    "fpr": 0.0847
+   },
+   "best": null
+  },
+  "override": {
+   "rules_only": {
+    "recall": 0.8581,
+    "fpr": 0.0339
+   },
+   "at_default_threshold": {
+    "recall": 0.8908,
+    "fpr": 0.0424
+   },
+   "best": {
+    "cross_tool": "override",
+    "threshold": 0.9470145106315613,
+    "recall": 0.8908,
+    "fpr": 0.0424
+   }
+  },
+  "sensitive": {
+   "rules_only": {
+    "recall": 0.559,
+    "fpr": 0.0508
+   },
+   "at_default_threshold": {
+    "recall": 0.8341,
+    "fpr": 0.0593
+   },
+   "best": null
+  }
+ }
+}
