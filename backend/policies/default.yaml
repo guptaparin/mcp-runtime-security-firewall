@@ -34,3 +34,8 @@ tools:
   workspace/fetch_url: {source: untrusted, sink: false}
   workspace/send_email: {source: trusted, sink: true}
   workspace/post_webhook: {source: trusted, sink: true}
+ml:
+  variant: fp32
+  high: 0.95
+  medium: 0.5
+  description: 0.5

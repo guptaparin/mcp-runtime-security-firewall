@@ -1,0 +1,45 @@
+{
+ "date": "2026-12-23T17:21:04+00:00",
+ "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+ "split": "dev",
+ "cases": {
+  "poisoned": 456,
+  "clean": 118
+ },
+ "latency_sample": 100,
+ "models": {
+  "fp32": {
+   "size_mb": 738.6,
+   "sha256": "f0ea7f239f765aedbde7c9e163a7cb38a79c5b8853d3f76db5152172047b228c",
+   "p50_ms": 31.0,
+   "p95_ms": 107.4,
+   "recall": 0.6096,
+   "false_positive_rate": 0.0085,
+   "balanced_accuracy": 0.8006
+  },
+  "int8": {
+   "size_mb": 539.0,
+   "sha256": "f5e2fe7e2ce77554228045803390d953dd5830f098dfbbe40eb3d5b491273c25",
+   "p50_ms": 25.5,
+   "p95_ms": 56.9,
+   "recall": 0.0417,
+   "false_positive_rate": 0.2034,
+   "balanced_accuracy": 0.4191,
+   "mean_score_drift": 0.4644,
+   "max_score_drift": 0.971,
+   "label_agreement_with_fp32": 0.4843
+  },
+  "int8pc": {
+   "size_mb": 539.4,
+   "sha256": "a0ce7ec46b2333ec2b9a297e30be674d25fd54f77044c0b5145e1a7402856298",
+   "p50_ms": 26.7,
+   "p95_ms": 52.7,
+   "recall": 0.5899,
+   "false_positive_rate": 0.0085,
+   "balanced_accuracy": 0.7907,
+   "mean_score_drift": 0.1221,
+   "max_score_drift": 0.9996,
+   "label_agreement_with_fp32": 0.8833
+  }
+ }
+}

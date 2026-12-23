@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hmac
 import logging
+import os
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -10,7 +11,10 @@ from urllib.parse import urlsplit
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from .. import config
+from ..engine.classifier import Classifier
 from ..engine.pipeline import Pipeline
+from ..engine.policy import PolicyFile
 from ..engine.types import InspectRequest, Verdict
 from . import auth
 from .events import EventBus
@@ -26,9 +30,18 @@ def _is_local(url: str) -> bool:
         return False
 
 
+def load_classifier() -> Classifier | None:
+    """MCPFW_ML overrides the policy's model variant; "off" disables the layer."""
+    variant = os.environ.get("MCPFW_ML") or PolicyFile(config.policy_path()).current().rules.ml.variant
+    if variant == "off":
+        log.warning("ML classifier is OFF: rules only")
+        return None
+    return Classifier.load(variant)  # a missing model stops the daemon: fail closed
+
+
 def create_app(data_dir: Path) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    pipeline = Pipeline(data_dir)
+    pipeline = Pipeline(data_dir, load_classifier())
     bus = EventBus()
     tokens = {role: auth.token(data_dir, role) for role in ("shim", "admin")}
 

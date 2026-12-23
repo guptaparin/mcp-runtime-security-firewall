@@ -9,7 +9,7 @@ description = "Local MCP runtime security firewall"
 requires-python = ">=3.12"
 dependencies = [
   "mcp==2.4.1", "fastapi==0.168.4", "uvicorn==0.58.0", "httpx==0.29.0", "PyYAML==6.0.5",
-  "cryptography==51.0.1", "onnxruntime==1.32.0", "tokenizers==1.0.0", "numpy==2.5.5", "psutil==7.2.2",
+  "cryptography==51.0.1", "onnxruntime==1.32.0", "tokenizers==0.23.3", "numpy==2.5.5", "psutil==7.2.2",
 ]
 
 [project.optional-dependencies]

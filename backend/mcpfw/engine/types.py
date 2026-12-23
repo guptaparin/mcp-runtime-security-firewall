@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 Kind = Literal[
     "tools/list", "tools/call", "tools/result", "instructions", "server_request",
-    "client_response", "relist_failed",
+    "client_response", "relist_failed", "passthrough",
 ]
 
 

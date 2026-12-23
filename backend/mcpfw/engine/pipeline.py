@@ -9,6 +9,7 @@ from pathlib import Path
 from .. import config
 from ..audit.receipts import Receipts
 from ..audit.store import Store
+from .classifier import Classifier, Score, prose_of
 from .integrity import Pins
 from .policy import PolicyFile, strings
 from .secrets import redact_obj
@@ -19,7 +20,9 @@ OPAQUE = frozenset({"requestState"})
 
 
 class Pipeline:
-    def __init__(self, data_dir: Path):
+    def __init__(self, data_dir: Path, classifier: Classifier | None = None):
+        self.classifier = classifier
+        self.scores: list[float] = []
         self.policy_file = PolicyFile(config.policy_path())
         self.store = Store(data_dir)
         self.receipts = Receipts(data_dir, self.store)
@@ -31,6 +34,7 @@ class Pipeline:
     def inspect(self, request: InspectRequest) -> Verdict:
         with self.lock:
             self.policy = self.policy_file.current()
+            self.scores = []
             layers: dict[str, object] = {}
             handler = getattr(self, "_" + request.kind.replace("/", "_"))
             verdict = handler(request, layers)
@@ -43,15 +47,36 @@ class Pipeline:
     def _receipt(self, server, server_id, session, kind, tool, decision, reason, layers, payload):
         self.receipts.append(
             payload, server=server, server_id=server_id, session=session, kind=kind, tool=tool,
-            decision=decision, reason=reason, layers=layers, ml_score=None,
-            policy_hash=self.policy_file.policy.digest, model_hash=None)
+            decision=decision, reason=reason, layers=layers,
+            ml_score=round(max(self.scores), 6) if self.scores else None,
+            policy_hash=self.policy_file.policy.digest,
+            model_hash=self.classifier.digest if self.scores else None)
 
     @staticmethod
     def _block(reason: str) -> Verdict:
         return Verdict(action="block", data={}, reason=reason)
 
+    def _ml(self, value) -> Score | None:
+        """Real inference on the text in `value`, or None when the layer is off."""
+        if self.classifier is None:
+            return None
+        score = self.classifier.score(prose_of(value))
+        if score.windows:
+            self.scores.append(score.value)
+        return score
+
+    def _ml_flags(self, value, threshold: float) -> list[str]:
+        score = self._ml(value)
+        if score is None:
+            return []
+        if score.overflow:
+            return ["too long for the classifier to check"]
+        return [f"classifier score {score.value:.2f}"] if score.value >= threshold else []
+
     def _scan_definition(self, tool: dict) -> list[str]:
-        return sorted({flag for _, text in strings(tool) for flag in self.policy.scan_text(text)})
+        static = sorted({flag for _, text in strings(tool) for flag in self.policy.scan_text(text)})
+        body = {k: v for k, v in tool.items() if k != "name"}
+        return static + self._ml_flags(body, self.policy.rules.ml.description)
 
     def _scan_free_text(self, data) -> list[str]:
         return sorted({flag for _, text in strings(data) for flag in self.policy.scan_text(text, definition=False)})
@@ -103,6 +128,17 @@ class Pipeline:
         if violations:
             return self._block("; ".join(violations))
 
+        # Only sentences: the model was not trained on bare paths, ids or URLs.
+        prose = [text for _, text in strings(inputs) if len(text.split()) >= 4]
+        score = self._ml(prose)
+        if score is not None:
+            limits = self.policy.rules.ml
+            layers["ml"] = {"arguments": score.value, "overflow": score.overflow}
+            if score.value >= limits.high:
+                return self._block(f"classifier flagged the arguments as prompt injection ({score.value:.2f})")
+            if score.overflow:
+                self.taint.mark(r.session, f"oversized arguments to {r.server}/{name}")
+
         tainted = self.taint.reason(r.session)
         sink = self.policy.labels(r.server, name, definition)[1] or self.policy.leaves_allowlist(arguments)
         layers["taint"] = {"tainted_by": tainted, "sink": sink}
@@ -129,11 +165,23 @@ class Pipeline:
             self.taint.mark(r.session, f"read untrusted content from {r.server}/{name}")
         elif flags:
             self.taint.mark(r.session, f"suspicious content from {r.server}/{name}")
+        score = self._ml(r.data.get(key))
+        if score is not None:
+            limits = self.policy.rules.ml
+            layers["ml"] = {"output": score.value, "windows": score.windows, "overflow": score.overflow}
+            if score.value >= limits.medium or score.overflow:
+                self.taint.mark(r.session, f"classifier flagged content from {r.server}/{name}")
         layers["taint"] = {"tainted_by": self.taint.reason(r.session)}
+        if score is not None and score.value >= self.policy.rules.ml.high:
+            return self._block(f"output withheld: classifier detected prompt injection ({score.value:.2f})")
         return Verdict(data={**r.data, key: clean}, reason="secrets redacted" if found else "")
 
+    def _passthrough(self, r: InspectRequest, layers) -> Verdict:
+        layers["not_inspected"] = True
+        return Verdict(data=r.data)
+
     def _instructions(self, r: InspectRequest, layers) -> Verdict:
-        flags = self._scan_free_text(r.data)
+        flags = self._scan_free_text(r.data) + self._ml_flags(r.data, self.policy.rules.ml.description)
         layers["policy"] = {"flags": flags}
         if flags:
             return self._block("suspicious server instructions: " + ", ".join(flags))
@@ -141,6 +189,7 @@ class Pipeline:
 
     def _server_request(self, r: InspectRequest, layers) -> Verdict:
         flags = self._scan_free_text(r.data.get("params"))
+        flags += self._ml_flags(r.data.get("params"), self.policy.rules.ml.description)
         layers["policy"] = {"flags": flags}
         if flags:
             self.taint.mark(r.session, f"suspicious request from {r.server}")

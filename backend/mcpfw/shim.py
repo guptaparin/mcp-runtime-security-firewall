@@ -30,6 +30,7 @@ META_KEYS = (
     "io.modelcontextprotocol/clientInfo",
 )
 RELIST_TIMEOUT = 10.0
+CONTENT_NOT_INSPECTED = {"resources/read", "prompts/get"}
 SERVER_REQUESTS_INSPECTED = {"elicitation/create", "sampling/createMessage"}
 UNAVAILABLE = "firewall unavailable"
 
@@ -121,6 +122,9 @@ class Shim:
         if isinstance(meta, dict) and META_KEYS[0] in meta:
             self.meta = {k: meta[k] for k in META_KEYS if k in meta}
         if "id" not in msg:
+            if not method.startswith("notifications/"):
+                note(f"dropped '{method}' sent without an id")  # it would skip inspection
+                return
             if method == "notifications/cancelled" and isinstance(params, dict):
                 self.pending.pop(key_of(params.get("requestId")), None)
             self.to_server(msg)
@@ -216,6 +220,8 @@ class Shim:
                     del result["instructions"]
                 else:
                     result["instructions"] = verdict["data"]["instructions"]
+        elif method in CONTENT_NOT_INSPECTED:
+            self.daemon.inspect("passthrough", {"method": method})
         self.to_client(msg)
 
     # -- proactive re-list ----------------------------------------------------

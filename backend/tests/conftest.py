@@ -38,6 +38,7 @@ class Firewall:
             "MCPFW_DATA_DIR": str(self.data),
             "MCPFW_URL": self.url,
             "MCPFW_SESSION": "test-session",
+            "MCPFW_ML": "off",  # classifier tests switch it on
             "MCPFW_WORKSPACE": str(self.workspace),
             "MCPFW_ROGUE_CONTROL": str(self.control),
             "PYTHONPATH": str(BACKEND),

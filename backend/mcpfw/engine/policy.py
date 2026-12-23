@@ -59,12 +59,20 @@ class Label(_Strict):
     sink: bool | None = None
 
 
+class Ml(_Strict):
+    variant: Literal["fp32", "int8", "int8pc"] = "fp32"
+    high: float = 0.95            # withhold output / block arguments
+    medium: float = 0.5           # let output through but taint the session
+    description: float = 0.5      # hide a tool seen for the first time
+
+
 class Rules(_Strict):
     version: Literal[1]
     paths: Paths = Paths()
     commands: Commands = Commands()
     urls: Urls = Urls()
     tools: dict[str, Label] = {}
+    ml: Ml = Ml()
 
 
 def strings(value, key: str = "") -> Iterator[tuple[str, str]]:
