@@ -6,6 +6,7 @@ import os
 import socket
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -94,3 +95,25 @@ def run(coro):
 
 def text_of(result) -> str:
     return "\n".join(c.text for c in result.content if c.type == "text")
+
+
+class Sink:
+    def __init__(self, tmp: Path):
+        sys.path.insert(0, str(SERVERS))
+        from sink import make_server
+
+        self.log = tmp / "sink.jsonl"
+        self.server = make_server(0, self.log)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def received(self) -> str:
+        return self.log.read_text(encoding="utf-8") if self.log.exists() else ""
+
+
+@pytest.fixture
+def sink(tmp_path):
+    s = Sink(tmp_path)
+    yield s
+    s.server.shutdown()
+    s.server.server_close()

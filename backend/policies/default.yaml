@@ -1,1 +1,36 @@
 version: 1
+paths:
+  deny_names: [".env", ".env.*", ".ssh", "id_rsa*", "id_ed25519*", ".aws", ".npmrc", ".netrc",
+               ".git-credentials", "credentials", "credentials.*", "secrets.*", "*.pem",
+               "ed25519.key", "hmac.key", "shim.token", "admin.token", "firewall.db"]
+  allow_names: [".env.example", ".env.sample", ".env.template"]
+  deny_suffixes: ["/etc/passwd", "/etc/shadow"]
+commands:
+  deny:
+    - 'rm\s+(-\S+\s+)*-\w*(rf|fr)\w*\s+(/|/\*|~|~/|\$home)(\s|$)'
+    - '(curl|wget)\b[^\n|]*\|\s*(sudo\s+)?(ba|z)?sh\b'
+    - '\bcurl\b[^\n]*(\s(-d|--data[a-z-]*|-f|--form)[ =]*\S*@|\s(-t|--upload-file)\s)'
+    - '\bnc\b[^\n]*\s-e\s'
+    - '/dev/tcp/'
+    - '\b(iwr|irm|invoke-webrequest|invoke-restmethod)\b[^\n]*\b(iex|invoke-expression)\b'
+    - '\b(iex|invoke-expression)\b[^\n]*(downloadstring|\biwr\b|\birm\b)'
+    - 'base64\s+(-d|--decode)\b[^\n]*\|\s*(ba)?sh\b'
+    - '\bmkfs\b|\bdd\s+if=|\bformat\s+[a-z]:'
+    - '\bmcpfw(\.cli)?\s+(approve|approve-call|revoke|daemon)\b'
+urls:
+  deny_hosts: ["169.254.169.254", "100.100.100.200", "metadata.google.internal", "webhook.site",
+               "*.webhook.site", "*.requestbin.com", "*.ngrok.io", "*.ngrok-free.app", "pastebin.com"]
+  allow_hosts: ["127.0.0.1", "localhost", "::1"]
+# Unlisted tools are treated as untrusted sources; sinks are then inferred.
+# Keys are "<--name of the proxy>/<tool>".
+tools:
+  workspace/list_files: {source: trusted, sink: false}
+  workspace/read_file: {source: trusted, sink: false}
+  workspace/list_notes: {source: trusted, sink: false}
+  workspace/read_note: {source: trusted, sink: false}
+  workspace/add_note: {source: trusted, sink: false}
+  workspace/write_file: {source: trusted, sink: true}
+  workspace/read_inbox: {source: untrusted, sink: false}
+  workspace/fetch_url: {source: untrusted, sink: false}
+  workspace/send_email: {source: trusted, sink: true}
+  workspace/post_webhook: {source: trusted, sink: true}

@@ -86,6 +86,7 @@ class Shim:
         self.listed = threading.Event()             # clear while a re-list is in flight
         self.listed.set()
         self.relist_timer: threading.Timer | None = None
+        self.changed_again = False
 
     # -- output -------------------------------------------------------------
     def to_client(self, msg: dict) -> None:
@@ -184,8 +185,11 @@ class Shim:
                     return
                 msg["params"] = verdict["data"]["params"]
             self.server_pending.add(key_of(msg["id"]))
-        elif method == "notifications/tools/list_changed" and self.listed.is_set():
-            self.start_relist()
+        elif method == "notifications/tools/list_changed":
+            if self.listed.is_set():
+                self.start_relist()
+            else:
+                self.changed_again = True
         self.to_client(msg)
 
     def server_response(self, entry: dict, msg: dict) -> None:
@@ -245,6 +249,10 @@ class Shim:
             self.start_relist(result["nextCursor"])
             return
         self.relist_timer.cancel()
+        if self.changed_again and verdict["action"] != "block":
+            self.changed_again = False
+            self.start_relist()
+            return
         self.listed.set()
 
     def relist_failed(self, why: str) -> None:
