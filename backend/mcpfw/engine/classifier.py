@@ -52,7 +52,7 @@ class Score:
 
 
 class Classifier:
-    def __init__(self, directory: Path, variant: str):
+    def __init__(self, directory: Path, variant: str, threads: int = 0):
         path = directory / FILES[variant]
         if not path.exists():
             raise FileNotFoundError(f"{path} not found; run backend/scripts/fetch_model.py (and quantize.py for int8)")
@@ -63,12 +63,17 @@ class Classifier:
         self.tokenizer.no_truncation()    # windows are cut here, nothing is dropped silently
         self.tokenizer.no_padding()
         self.cls, self.sep = (self.tokenizer.token_to_id(t) for t in ("[CLS]", "[SEP]"))
-        self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = threads      # 0 lets ONNX Runtime choose
+        options.inter_op_num_threads = 1            # one graph, run sequentially
+        options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+        options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        self.session = ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
         self.inputs = {i.name for i in self.session.get_inputs()}
 
     @classmethod
-    def load(cls, variant: str = "fp32") -> "Classifier":
-        return cls(model_dir(), variant)
+    def load(cls, variant: str = "fp32", threads: int = 0) -> "Classifier":
+        return cls(model_dir(), variant, threads)
 
     def _probability(self, ids: list[int]) -> float:
         tokens = np.array([[self.cls, *ids, self.sep]], dtype=np.int64)

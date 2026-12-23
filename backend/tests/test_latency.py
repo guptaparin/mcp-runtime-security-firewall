@@ -6,15 +6,18 @@ from mcpfw.engine.classifier import Classifier
 from mcpfw.engine.policy import PolicyFile
 
 BUDGET_MS = 500
+SAMPLES = 40
 WINDOW = "The deployment runbook lists each service, its owner and the rollback steps to follow. " * 30
 
 
 def test_latency_per_window_within_budget(record_property):
-    model = Classifier.load(PolicyFile(config.policy_path()).current().rules.ml.variant)
+    ml = PolicyFile(config.policy_path()).current().rules.ml
+    model = Classifier.load(ml.variant, ml.threads)
+    assert len(model.tokenizer.encode(WINDOW, add_special_tokens=False).ids) == 510  # exactly one full window
     model.score(WINDOW)  # warm up
     for label, text in (("short", "List the files in the project directory."), ("full_window", WINDOW)):
         samples = []
-        for _ in range(20):
+        for _ in range(SAMPLES):
             start = time.perf_counter()
             result = model.score(text)
             samples.append((time.perf_counter() - start) * 1000 / result.windows)

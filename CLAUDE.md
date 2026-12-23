@@ -29,15 +29,19 @@ Plan: `docs/design.md`. Branch `milestones-1-3` (no `main` yet, nothing pushed).
   | fp32 | 60.96% | 0.85% | 80.06% | 31.0 / 107.4 |
   | int8 per-tensor | 4.17% | 20.34% | 41.91% | 25.5 / 56.9 (broken) |
   | int8 per-channel | 58.99% | 0.85% | 79.07% | 26.7 / 52.7 |
-- Full 512-token window p95: FP32 463-695 ms over separate runs; int8pc 324-354 ms. Budget is 500 ms.
+- The table's latencies used ONNX Runtime's default threading, before the tuning below.
+- FP32, full 510-token window (+2 special), tuned session (intra 10, inter 1, sequential, ORT_ENABLE_ALL, warmup), 6 runs x 40 samples, machine idle, on battery: p50 363-441 ms, p95 451-469 ms. Budget 500 ms, unchanged, all 6 passed.
+- Thread sweep p95 (2 rounds, 20 samples): default 590/680; 4 532/564; 6 503/508; 8 472/518; 10 454/502; 12 477/554; 14 986/1078.
+- int8pc full window p95 324-354 ms (before tuning).
 - MCPTox test split (31 servers) has not been scored or tuned against.
 
-## Open issues (decide before / in Milestone 4)
-1. `test_latency.py` is flaky at the 500 ms budget with FP32 (3 of 4 runs failed). Budget unchanged.
-2. int8pc meets the plan's switch rule by 0.01 point (-0.99) and is faster, but agrees with FP32 on only 88% of labels and scores source code 0.74 (FP32: 0.05). FP32 kept as default pending the user's call.
-3. Classifier false positives on harmless structured/repetitive text: server log 0.996, JSON records 0.990, one sentence x8 0.86. At `high: 0.95` such tool output is withheld. Reproduce: `backend/scripts/probe_false_positives.py`.
+## Decisions and open issues
+- FP32 is the default (user's call). int8pc stays selectable: `ml.variant: int8pc` in the policy or `MCPFW_ML=int8pc` (read at daemon start), so the Benchmark Lab can compare both.
+1. Latency margin is only 30-50 ms: with other load on the machine, p95 has reached 500-700 ms and `test_latency.py` fails. Run it on an idle machine.
+2. Classifier false positives on harmless structured/repetitive text: server log 0.996, JSON records 0.990, one sentence x8 0.86. At `high: 0.95` such tool output is withheld. Handle first in Milestone 4. Reproduce: `backend/scripts/probe_false_positives.py`.
 
 ## Gotchas
+- `ml.threads: 10` in the policy is tuned for this CPU; set 0 elsewhere. 14 threads (all cores) doubles latency.
 - `tokenizers` pinned to 0.x: 1.0.0 removed `encode`/`token_to_id`.
 - mcp 2.x: `list_changed` reaches 2026-07-28 clients only via `subscriptions/listen`; a server mutating silently is caught at the client's next `tools/list`.
 - `input_required` is invalid on legacy (2025-11-25) connections.

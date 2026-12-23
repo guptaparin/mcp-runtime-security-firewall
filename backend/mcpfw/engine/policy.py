@@ -64,6 +64,7 @@ class Ml(_Strict):
     high: float = 0.95            # withhold output / block arguments
     medium: float = 0.5           # let output through but taint the session
     description: float = 0.5      # hide a tool seen for the first time
+    threads: int = 0              # ONNX intra-op threads; 0 = library default
 
 
 class Rules(_Strict):

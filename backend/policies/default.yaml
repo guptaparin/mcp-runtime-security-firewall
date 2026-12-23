@@ -35,7 +35,8 @@ tools:
   workspace/send_email: {source: trusted, sink: true}
   workspace/post_webhook: {source: trusted, sink: true}
 ml:
-  variant: fp32
+  variant: fp32        # or int8pc (needs scripts/quantize.py); read at daemon start
+  threads: 10          # tuned on a Core Ultra 5 225H; use 0 on other machines
   high: 0.95
   medium: 0.5
   description: 0.5

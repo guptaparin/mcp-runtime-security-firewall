@@ -32,11 +32,14 @@ def _is_local(url: str) -> bool:
 
 def load_classifier() -> Classifier | None:
     """MCPFW_ML overrides the policy's model variant; "off" disables the layer."""
-    variant = os.environ.get("MCPFW_ML") or PolicyFile(config.policy_path()).current().rules.ml.variant
+    ml = PolicyFile(config.policy_path()).current().rules.ml
+    variant = os.environ.get("MCPFW_ML") or ml.variant
     if variant == "off":
         log.warning("ML classifier is OFF: rules only")
         return None
-    return Classifier.load(variant)  # a missing model stops the daemon: fail closed
+    model = Classifier.load(variant, ml.threads)  # a missing model stops the daemon: fail closed
+    model.score("warm up")                        # so the first real request is not the slow one
+    return model
 
 
 def create_app(data_dir: Path) -> FastAPI:
