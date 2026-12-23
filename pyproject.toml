@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcpfw"
+version = "0.1.0"
+description = "Local MCP runtime security firewall"
+requires-python = ">=3.12"
+dependencies = [
+  "mcp==2.4.1", "fastapi==0.168.4", "uvicorn==0.58.0", "httpx==0.29.0", "PyYAML==6.0.5",
+  "cryptography==51.0.1", "onnxruntime==1.32.0", "tokenizers==1.0.0", "numpy==2.5.5", "psutil==7.2.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "pytest-timeout==2.4.0", "onnx==1.24.0", "sympy==1.14.0", "huggingface_hub==2.8.0"]
+
+[project.scripts]
+mcpfw = "mcpfw.cli:main"
+mcpfw-proxy = "mcpfw.shim:main"
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+include = ["mcpfw*"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+timeout = 120
