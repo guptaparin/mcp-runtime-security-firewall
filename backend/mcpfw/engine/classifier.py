@@ -11,6 +11,7 @@ import onnxruntime as ort
 from tokenizers import Tokenizer
 
 from .. import config
+from .normalize import views
 
 WINDOW = 510            # plus [CLS] and [SEP] = the model's 512-token limit
 STRIDE = 384
@@ -25,7 +26,8 @@ def model_dir() -> Path:
     return Path(os.environ.get("MCPFW_MODEL_DIR") or config.REPO_ROOT / "models" / "deberta-v3-pi-v2" / "onnx")
 
 
-def prose_of(value) -> str:
+def texts_of(value) -> list[str]:
+    """Every string someone wrote in a protocol value, in order."""
     out: list[str] = []
 
     def walk(item):
@@ -41,7 +43,11 @@ def prose_of(value) -> str:
                     walk(v)
 
     walk(value)
-    return "\n".join(out)
+    return out
+
+
+def prose_of(value) -> str:
+    return "\n".join(texts_of(value))
 
 
 @dataclass(frozen=True)
@@ -92,3 +98,9 @@ class Classifier:
         overflow = len(text) > MAX_CHARS or len(starts) > MAX_WINDOWS
         starts = starts[:MAX_WINDOWS]
         return Score(max(self._probability(ids[s:s + WINDOW]) for s in starts), len(starts), overflow)
+
+    def score_value(self, value) -> Score:
+        """Score a protocol value: the highest score over its normalised views."""
+        scores = [self.score(view) for view in views(texts_of(value))]
+        return Score(max((s.value for s in scores), default=0.0), sum(s.windows for s in scores),
+                     any(s.overflow for s in scores))

@@ -23,4 +23,4 @@ CASES = {
 if __name__ == "__main__":
     model = Classifier.load(sys.argv[1] if len(sys.argv) > 1 else "fp32")
     for label, text in CASES.items():
-        print(f"{label:18s} {model.score(text).value:.4f}")
+        print(f"{label:18s} raw {model.score(text).value:.4f}  firewall {model.score_value(text).value:.4f}")

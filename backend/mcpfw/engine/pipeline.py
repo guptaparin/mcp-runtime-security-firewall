@@ -9,7 +9,7 @@ from pathlib import Path
 from .. import config
 from ..audit.receipts import Receipts
 from ..audit.store import Store
-from .classifier import Classifier, Score, prose_of
+from .classifier import Classifier, Score
 from .integrity import Pins
 from .policy import PolicyFile, strings
 from .secrets import redact_obj
@@ -60,7 +60,7 @@ class Pipeline:
         """Real inference on the text in `value`, or None when the layer is off."""
         if self.classifier is None:
             return None
-        score = self.classifier.score(prose_of(value))
+        score = self.classifier.score_value(value)
         if score.windows:
             self.scores.append(score.value)
         return score
