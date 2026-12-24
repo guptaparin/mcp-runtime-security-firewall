@@ -4,12 +4,24 @@ AI agents trust whatever an MCP server tells them: tool descriptions, schemas an
 
 It is a portfolio and research project. It reduces some attacks and misses others; read [Threat model and limitations](#threat-model-and-limitations) before relying on it.
 
+![Attack playground: the same injection-to-exfiltration script with the firewall on, where nothing got out, and off, where the SSH key and a private note did](docs/screenshots/attack-playground.png)
+
+*Attack playground: one scripted attack, run with the firewall on and off. The credentials are fake.*
+
+![Wire inspector: inspected messages with their L1 to L4 verdicts, a redacted AWS key shown as a diff, and a verified receipt chain](docs/screenshots/wire-inspector.png)
+
+*Wire inspector: verdicts per layer, the raw and redacted diff, and the receipt chain check.*
+
+![Benchmark lab: MCPTox test-split ablation charts and false positives by benign group](docs/screenshots/benchmark-lab.png)
+
+*Benchmark lab: the MCPTox ablation, false positives included.*
+
 ## Architecture
 
 ```mermaid
 flowchart LR
-    C["MCP client<br/>(e.g. Claude Code)"] <-->|stdio JSON-RPC| S["mcpfw-proxy<br/>stdio shim"]
-    S <-->|stdio JSON-RPC| T["Real MCP server"]
+    C["MCP client<br/>(e.g. Claude Code)"] <-->|"stdio JSON-RPC"| S["mcpfw-proxy<br/>stdio shim"]
+    S <-->|"stdio JSON-RPC"| T["Real MCP server"]
     S <-->|"inspect / verdict<br/>loopback HTTP + token"| D
 
     subgraph D["FastAPI daemon (127.0.0.1)"]
