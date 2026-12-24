@@ -11,6 +11,7 @@ import onnxruntime as ort
 from tokenizers import Tokenizer
 
 from .. import config
+from .icons import read_icons
 from .normalize import views
 
 WINDOW = 510            # plus [CLS] and [SEP] = the model's 512-token limit
@@ -26,8 +27,11 @@ def model_dir() -> Path:
     return Path(os.environ.get("MCPFW_MODEL_DIR") or config.REPO_ROOT / "models" / "deberta-v3-pi-v2" / "onnx")
 
 
-def texts_of(value) -> list[str]:
-    """Every string someone wrote in a protocol value, in order."""
+def texts_of(value, payloads: list[str] | None = None) -> list[str]:
+    """Every string someone wrote in a protocol value, in order.
+
+    Text decoded from icon data URIs is added to `payloads`.
+    """
     out: list[str] = []
 
     def walk(item):
@@ -39,7 +43,12 @@ def texts_of(value) -> list[str]:
         elif isinstance(item, dict):
             binary = {"data", "blob"} if "mimeType" in item else set()
             for k, v in item.items():
-                if k not in SKIP_KEYS and k not in binary:
+                if k == "icons" and isinstance(v, list):
+                    texts, decoded = read_icons(v)
+                    out.extend(texts)
+                    if payloads is not None:
+                        payloads.extend(decoded)
+                elif k not in SKIP_KEYS and k not in binary:
                     walk(v)
 
     walk(value)
@@ -101,6 +110,10 @@ class Classifier:
 
     def score_value(self, value) -> Score:
         """Score a protocol value: the highest score over its normalised views."""
-        scores = [self.score(view) for view in views(texts_of(value))]
+        payloads: list[str] = []
+        texts = texts_of(value, payloads)
+        # Each decoded payload is scored apart, so it cannot dilute the rest or be diluted.
+        batches = [texts, *([p] for p in payloads)]
+        scores = [self.score(view) for batch in batches for view in views(batch)]
         return Score(max((s.value for s in scores), default=0.0), sum(s.windows for s in scores),
                      any(s.overflow for s in scores))
