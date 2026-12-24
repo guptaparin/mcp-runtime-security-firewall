@@ -16,6 +16,11 @@ class EventBus:
             self._seq += 1
             self._events.append({"id": self._seq, **event})
 
+    @property
+    def seq(self) -> int:
+        with self._lock:
+            return self._seq
+
     def recent(self, after: int = 0) -> list[dict]:
         with self._lock:
             return [e for e in self._events if e["id"] > after]

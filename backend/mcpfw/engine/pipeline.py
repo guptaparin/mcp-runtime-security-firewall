@@ -32,7 +32,7 @@ class Pipeline:
         self.lock = threading.RLock()
 
     # -- entry point ------------------------------------------------------------
-    def inspect(self, request: InspectRequest) -> Verdict:
+    def inspect(self, request: InspectRequest, record: dict | None = None) -> Verdict:
         with self.lock:
             self.policy = self.policy_file.current()
             self.scores = []
@@ -40,13 +40,17 @@ class Pipeline:
             handler = getattr(self, "_" + request.kind.replace("/", "_"))
             verdict = handler(request, layers)
             decision = "block" if verdict.action == "block" else "redact" if verdict.data != request.data else "allow"
-            self._receipt(request.server, request.server_id, request.session, request.kind,
-                          request.data.get("name") or request.data.get("tool"), decision,
-                          verdict.reason, layers, request.data)
+            tool = request.data.get("name") or request.data.get("tool")
+            seq = self._receipt(request.server, request.server_id, request.session, request.kind,
+                                tool, decision, verdict.reason, layers, request.data)
+            if record is not None:
+                record.update(seq=seq, tool=tool, decision=decision, layers=layers,
+                              ml_score=max(self.scores) if self.scores else None,
+                              thresholds=self.policy.rules.ml.model_dump(include={"high", "medium", "description"}))
             return verdict
 
     def _receipt(self, server, server_id, session, kind, tool, decision, reason, layers, payload):
-        self.receipts.append(
+        return self.receipts.append(
             payload, server=server, server_id=server_id, session=session, kind=kind, tool=tool,
             decision=decision, reason=reason, layers=layers,
             ml_score=round(max(self.scores), 6) if self.scores else None,
@@ -74,13 +78,18 @@ class Pipeline:
             return ["too long for the classifier to check"]
         return [f"classifier score {score.value:.2f}"] if score.value >= threshold else []
 
-    def _scan_definition(self, tool: dict, names: list[str]) -> list[str]:
+    def _scan_definition(self, tool: dict, names: list[str], scanned: dict, scores: dict) -> list[str]:
         static = sorted({flag for _, text in strings(tool) for flag in self.policy.scan_text(text)})
         steering = cross_tool_flag(self.policy.rules.cross_tool, tool["name"],
                                    str(tool.get("description") or ""), names)
         static += [steering] if steering else []
         body = {k: v for k, v in tool.items() if k != "name"}
-        return static + self._ml_flags(body, self.policy.rules.ml.description)
+        scanned[tool["name"]] = static
+        before = len(self.scores)
+        flags = self._ml_flags(body, self.policy.rules.ml.description)
+        if len(self.scores) > before:
+            scores[tool["name"]] = self.scores[-1]
+        return static + flags
 
     def _scan_free_text(self, data) -> list[str]:
         return sorted({flag for _, text in strings(data) for flag in self.policy.scan_text(text, definition=False)})
@@ -92,18 +101,23 @@ class Pipeline:
             return self._block("malformed tool list")
         counts = Counter(t["name"] for t in tools)
         visible, hidden = [], {}
+        scanned, scores = {}, {}  # only tools seen for the first time (or still pending) are scanned
         for tool in tools:
             if counts[tool["name"]] > 1:
                 hidden[tool["name"]] = "duplicate tool name"
                 continue
             shown, reason = self.pins.observe(r.server_id, r.server, tool,
-                                              lambda t: self._scan_definition(t, list(counts)))
+                                              lambda t: self._scan_definition(t, list(counts), scanned, scores))
             if shown:
                 visible.append(tool)
             else:
                 hidden[tool["name"]] = reason
         self.store.run("DELETE FROM stale WHERE server_id=?", r.server_id)
         layers["integrity"] = {"hidden": hidden}
+        if scanned:
+            layers["policy"] = {"definitions": scanned}
+        if scores:
+            layers["ml"] = {"definitions": scores}
         return Verdict(data={**r.data, "tools": visible},
                        reason="; ".join(f"{n}: {why}" for n, why in hidden.items()))
 
@@ -138,7 +152,7 @@ class Pipeline:
         score = self._ml(prose)
         if score is not None:
             limits = self.policy.rules.ml
-            layers["ml"] = {"arguments": score.value, "overflow": score.overflow}
+            layers["ml"] = {"arguments": score.value, "windows": score.windows, "overflow": score.overflow}
             if score.value >= limits.high:
                 return self._block(f"classifier flagged the arguments as prompt injection ({score.value:.2f})")
             if score.overflow:
@@ -153,6 +167,7 @@ class Pipeline:
                 layers["taint"]["approved_once"] = True
             else:
                 approval = self.taint.request_approval(r.session, r.server, name, digest)
+                layers["taint"]["approval_id"] = approval
                 return self._block(
                     f"this session is tainted ({tainted}) and '{name}' can send or change data. "
                     f"Ask the user to approve this exact call; approval id {approval}")
@@ -209,10 +224,12 @@ class Pipeline:
     # -- user actions -------------------------------------------------------------
     def _admin(self, action: str, **detail) -> None:
         with self.lock:
+            self.scores = []  # an admin record must not inherit the last message's score
             self._receipt("", "", "", "admin", detail.get("tool"), action, "", {}, detail)
 
-    def approve_tool(self, server: str, tool: str) -> None:
-        if not self.pins.approve(server, tool):
+    def approve_tool(self, server: str, tool: str, current_hash: str | None = None) -> None:
+        """`current_hash` is the definition the user reviewed; a newer one is not approved."""
+        if not self.pins.approve(server, tool, current_hash):
             raise KeyError(f"no pinned tool {server}/{tool}")
         self._admin("approve_tool", server=server, tool=tool)
 
@@ -227,4 +244,14 @@ class Pipeline:
         self._admin("approve_call", approval=approval)
 
     def pending_approvals(self) -> list[dict]:
-        return self.taint.pending()
+        """Waiting calls, each with the redacted arguments from the receipt that blocked it."""
+        waiting = self.taint.pending()
+        for row in waiting:
+            receipt = self.store.one(
+                "SELECT body FROM receipts WHERE json_extract(body, '$.layers.taint.approval_id')=? "
+                "ORDER BY seq DESC LIMIT 1", row["id"])
+            body = json.loads(receipt["body"]) if receipt else {}
+            row["arguments"] = body.get("payload_redacted", {}).get("arguments")
+            row["reason"] = body.get("reason", "")
+            row["ts"] = body.get("ts")
+        return waiting

@@ -31,7 +31,8 @@ def main(argv: list[str] | None = None) -> int:
 
         from .daemon.app import create_app
 
-        uvicorn.run(create_app(config.data_dir()), host="127.0.0.1", port=args.port, log_level="warning")
+        uvicorn.run(create_app(config.data_dir()), host="127.0.0.1", port=args.port, log_level="warning",
+                    timeout_graceful_shutdown=2)  # the console holds an event stream open
     elif args.command == "verify":
         report = verify.verify_export(args.export_file) if args.export_file else verify.verify(config.data_dir())
         print(f"{report.count} receipts: {'chain is intact' if report.ok else 'VERIFICATION FAILED'}")

@@ -16,6 +16,7 @@ class InspectRequest(BaseModel):
     session: str
     kind: Kind
     data: dict[str, Any]
+    wire: dict[str, Any] | None = None  # the JSON-RPC message, for the live view; never stored
 
 
 class Verdict(BaseModel):

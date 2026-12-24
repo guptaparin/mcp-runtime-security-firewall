@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ground: #09090b;
+  --color-panel: #111114;
+  --color-rule: #27272d;
+  --color-ink: #d8d8dd;
+  --color-dim: #888893;
+  --color-link: #93abe6;
+  --color-pass: #78b495;
+  --color-flag: #c9b458;
+  --color-redact: #d99a52;
+  --color-block: #e8645c;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace;
+}
+
+html { color-scheme: dark; }
+body { background: var(--color-ground); color: var(--color-ink); font-size: 13px; line-height: 1.5; }
+:focus-visible { outline: 1px solid var(--color-link); outline-offset: -1px; }
+
+@layer components {
+  .btn { border: 1px solid var(--color-rule); background: var(--color-panel); padding: 3px 12px; }
+  .btn:hover:not(:disabled) { border-color: var(--color-dim); }
+  .btn:disabled { color: var(--color-dim); cursor: not-allowed; }
+  .tab { padding: 6px 12px; color: var(--color-dim); border-bottom: 1px solid transparent; }
+  .tab[aria-selected="true"], .tab[aria-current="page"] { color: var(--color-ink); border-bottom-color: var(--color-ink); }
+}

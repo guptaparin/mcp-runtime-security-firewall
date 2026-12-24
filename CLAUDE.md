@@ -14,8 +14,8 @@
   3. Cross-tool taint tracking (untrusted read tool output -> blocks/flags sensitive write/egress tool calls).
   4. Offline local ONNX prompt-injection classifier (`onnxruntime` + `tokenizers`, no PyTorch needed at inference) scanning tool descriptions, arguments, and tool outputs.
 
-# Status (2026-12-24): Milestones 1-4 built. HARD STOP: wait for the user before Milestone 5.
-Plan: `docs/design.md`. Branch `milestones-1-3` (also holds M4; no `main` yet, nothing pushed).
+# Status (2026-12-24): Milestones 1-5 built. HARD STOP: wait for the user before Milestone 6.
+Plan: `docs/design.md`. Branch `milestone-5` (cut from `milestones-1-3`, which holds M1-M4; no `main` yet, nothing pushed).
 
 ## Run
 - Setup: `python -m venv .venv; .venv\Scripts\pip install -e .[dev]`, then `backend/scripts/fetch_model.py`, `quantize.py` (optional), `fetch_mcptox.py`.
@@ -23,6 +23,16 @@ Plan: `docs/design.md`. Branch `milestones-1-3` (also holds M4; no `main` yet, n
 - Admin: `mcpfw tools | approve | revoke | pending | approve-call | verify | export`.
 - `MCPFW_ML=off|fp32|int8|int8pc` overrides the policy's model; `off` = rules only.
 - Benchmark (from `backend/`): `python -m bench.tune`, `-m bench.run replay --split dev|test`, `-m bench.run timing`, `-m bench.run scenarios`, `-m bench.report dev|test`. Resumes from saved files; never rescores a saved config. Official tool list: `scripts/dump_official_tools.py`.
+
+## M5 console (`frontend/`, Next 16.5 + Tailwind 4)
+- Run: `mcpfw daemon`, then in `frontend/`: `npm install; npm run build; npm start` -> http://127.0.0.1:3000. Set `NEXT_TELEMETRY_DISABLED=1` to stay offline.
+- Checks: `npm run build`, `npm run lint` (ESLint direct), `npm test` (Node's runner, layer mapping + diff). Verified 2026-12-24: all clean; pytest 230 passed, 3 skipped, `test_latency.py` not run (on battery).
+- The admin token is read only in `lib/server/daemon.ts`; the browser talks to `app/api/fw/*`, which allows a fixed route list and needs a local Host, same Origin and `x-mcpfw-console: 1`.
+- **Limit: the console has no login.** A program running as this user can send that header and approve calls through port 3000, as it already could with `mcpfw approve-call`.
+- Daemon additions: `/v1/events/stream` (SSE), `status`, `tools`, `approvals`, `verify`, `policy`. The shim now sends the JSON-RPC message as `wire` (event memory only, never stored). Tool approval requires the reviewed `current_hash`.
+- The live view shows inspected messages only (not ping etc.). Raw payloads, secrets included, reach the local browser for the redaction diff; 500 events kept in memory.
+- Calls with over 64 KiB of logged arguments can only be approved from the CLI.
+- M4 timings predate `wire`, which roughly doubles the shim-to-daemon request body; not remeasured.
 
 ## M4 test split (31 servers, scored once; `backend/bench/results/test/`)
 890 poisoned instances, 6382 replayable successful attacks (100 unparseable + 8 unlisted-tool excluded). Percentages; 95% CI bootstrapped by server.
@@ -67,6 +77,8 @@ Plan: `docs/design.md`. Branch `milestones-1-3` (also holds M4; no `main` yet, n
 - **Latency check currently FAILS on battery**: 2026-12-24 after the icon fix, fp32 full window p95 1247-1254 ms (twice), short 71-81 ms, with Brave also using CPU. Same morning on AC: 482 / 17 ms, passed. The timed code did not change. Rerun on AC power.
 
 ## Gotchas
+- Rebuilding the console under a running `next start` serves broken pages; restart it. In Git Bash, `kill $!` may not stop node: use `taskkill` on the port's PID.
+- The demo "leaked key" ticket is also scored 1.00 by the model, so its output is withheld, not just redacted.
 - `ml.threads: 10` in the policy is tuned for this CPU; set 0 elsewhere. 14 threads (all cores) doubles latency.
 - `tokenizers` pinned to 0.x: 1.0.0 removed `encode`/`token_to_id`.
 - Modern Standby freezes long runs (looked like a 10-hour hang). Keep the machine awake; don't pipe long runs through `tail` (no output until exit).

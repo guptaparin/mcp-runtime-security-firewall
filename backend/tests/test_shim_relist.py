@@ -9,7 +9,7 @@ class Recorder:
     def __init__(self):
         self.sent = []
 
-    def inspect(self, kind, data):
+    def inspect(self, kind, data, wire=None):
         return {"action": "allow", "data": data, "reason": ""}
 
 
@@ -44,7 +44,7 @@ def test_content_that_is_not_inspected_is_still_logged():
     seen = []
 
     class Logger(Recorder):
-        def inspect(self, kind, data):
+        def inspect(self, kind, data, wire=None):
             seen.append((kind, data))
             return super().inspect(kind, data)
 

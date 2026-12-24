@@ -56,10 +56,11 @@ class Pins:
             return f"tool '{tool}' is {pin['status']}: {pin['reason'] or 'not approved'}"
         return ""
 
-    def approve(self, server: str, tool: str) -> int:
+    def approve(self, server: str, tool: str, current_hash: str | None = None) -> int:
         return self.store.run(
             "UPDATE pins SET hash=current_hash, definition=current_definition, status='approved', reason='' "
-            "WHERE (server=? OR server_id=?) AND tool=?", server, server, tool)
+            "WHERE (server=? OR server_id=?) AND tool=? AND current_hash=COALESCE(?, current_hash)",
+            server, server, tool, current_hash)
 
     def revoke(self, server: str, tool: str) -> int:
         return self.store.run(

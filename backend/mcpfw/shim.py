@@ -45,12 +45,12 @@ class Daemon:
         self.identity = {"server": server, "server_id": server_id, "session": session}
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-    def inspect(self, kind: str, data: dict) -> dict:
+    def inspect(self, kind: str, data: dict, wire: dict | None = None) -> dict:
         try:
             token = auth.key_path(config.data_dir(), "shim.token").read_text().strip()
             request = urllib.request.Request(
                 self.url,
-                data=json.dumps({**self.identity, "kind": kind, "data": data}).encode(),
+                data=json.dumps({**self.identity, "kind": kind, "data": data, "wire": wire}).encode(),
                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
             )
             with self.opener.open(request, timeout=30) as response:
@@ -139,7 +139,7 @@ class Shim:
             if not self.listed.wait(RELIST_TIMEOUT + 1):
                 verdict = {"action": "block", "reason": "tool list is being re-verified"}
             else:
-                verdict = self.daemon.inspect("tools/call", entry["params"])
+                verdict = self.daemon.inspect("tools/call", entry["params"], msg)
             if verdict["action"] == "block":
                 self.to_client({"jsonrpc": "2.0", "id": msg["id"], "result": blocked_result(verdict["reason"], modern)})
                 return
@@ -154,7 +154,7 @@ class Shim:
             return
         self.server_pending.discard(key)
         if "result" in msg:
-            verdict = self.daemon.inspect("client_response", {"result": msg["result"]})
+            verdict = self.daemon.inspect("client_response", {"result": msg["result"]}, msg)
             if verdict["action"] == "block":
                 msg = {"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32000, "message": verdict["reason"]}}
         self.to_server(msg)
@@ -183,7 +183,7 @@ class Shim:
     def server_message(self, method: str, msg: dict) -> None:
         if "id" in msg:
             if method in SERVER_REQUESTS_INSPECTED:
-                verdict = self.daemon.inspect("server_request", {"method": method, "params": msg.get("params") or {}})
+                verdict = self.daemon.inspect("server_request", {"method": method, "params": msg.get("params") or {}}, msg)
                 if verdict["action"] == "block":
                     self.to_server({"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32000, "message": verdict["reason"]}})
                     return
@@ -201,13 +201,13 @@ class Shim:
         if method == "tools/call":
             call = {"tool": entry["params"].get("name"), "arguments": entry["params"].get("arguments") or {}}
             outcome = "error" if "error" in msg else "result"
-            verdict = self.daemon.inspect("tools/result", {**call, outcome: msg[outcome]})
+            verdict = self.daemon.inspect("tools/result", {**call, outcome: msg[outcome]}, msg)
             if verdict["action"] == "block":
                 msg = {"jsonrpc": "2.0", "id": mid, "result": blocked_result(verdict["reason"], entry["modern"])}
             else:
                 msg[outcome] = verdict["data"][outcome]
         elif method == "tools/list" and "result" in msg:
-            verdict = self.daemon.inspect("tools/list", msg["result"])
+            verdict = self.daemon.inspect("tools/list", msg["result"], msg)
             if verdict["action"] == "block":
                 self.error(mid, -32000, verdict["reason"])
                 return
@@ -215,13 +215,13 @@ class Shim:
         elif method in ("initialize", "server/discover"):
             result = msg.get("result")
             if isinstance(result, dict) and result.get("instructions"):
-                verdict = self.daemon.inspect("instructions", {"instructions": result["instructions"]})
+                verdict = self.daemon.inspect("instructions", {"instructions": result["instructions"]}, msg)
                 if verdict["action"] == "block":
                     del result["instructions"]
                 else:
                     result["instructions"] = verdict["data"]["instructions"]
         elif method in CONTENT_NOT_INSPECTED:
-            self.daemon.inspect("passthrough", {"method": method})
+            self.daemon.inspect("passthrough", {"method": method}, msg)
         self.to_client(msg)
 
     # -- proactive re-list ----------------------------------------------------
@@ -250,7 +250,7 @@ class Shim:
         if not isinstance(result, dict):
             self.relist_failed("server returned an error")
             return
-        verdict = self.daemon.inspect("tools/list", result)
+        verdict = self.daemon.inspect("tools/list", result, msg)
         if verdict["action"] != "block" and result.get("nextCursor"):
             self.start_relist(result["nextCursor"])
             return

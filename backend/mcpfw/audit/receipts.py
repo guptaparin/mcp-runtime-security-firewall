@@ -48,7 +48,7 @@ class Receipts:
         """Keyed digest, so short secrets cannot be guessed from the log."""
         return hmac.new(self.hmac_key, canonical(value).encode(), hashlib.sha256).hexdigest()
 
-    def append(self, payload: dict, **fields) -> None:
+    def append(self, payload: dict, **fields) -> int:
         redacted, _ = redact_obj(payload)
         if len(canonical(redacted)) > MAX_PAYLOAD:
             redacted = {"truncated": True, "preview": canonical(redacted)[:MAX_PAYLOAD]}
@@ -64,6 +64,7 @@ class Receipts:
                        (body["seq"], text, digest, self.key.sign(digest.encode()).hex()))
             self._write_head(body["seq"], digest)
             db.execute("COMMIT")
+        return body["seq"]
 
     def _write_head(self, seq: int, digest: str) -> None:
         head = {"seq": seq, "hash": digest, "signature": self.key.sign(f"{seq}:{digest}".encode()).hex()}
