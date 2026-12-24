@@ -14,8 +14,8 @@
   3. Cross-tool taint tracking (untrusted read tool output -> blocks/flags sensitive write/egress tool calls).
   4. Offline local ONNX prompt-injection classifier (`onnxruntime` + `tokenizers`, no PyTorch needed at inference) scanning tool descriptions, arguments, and tool outputs.
 
-# Status (2026-12-24): Milestones 1-5 built. HARD STOP: wait for the user before Milestone 6.
-Plan: `docs/design.md`. Branch `milestone-5` (cut from `milestones-1-3`, which holds M1-M4; no `main` yet, nothing pushed).
+# Status (2026-12-24): Milestones 1-6 built. HARD STOP: wait for the user before Milestone 7.
+Plan: `docs/design.md`. Branch `milestone-6` (cut from `milestone-5`; `milestones-1-3` holds M1-M4; no `main` yet, nothing pushed).
 
 ## Run
 - Setup: `python -m venv .venv; .venv\Scripts\pip install -e .[dev]`, then `backend/scripts/fetch_model.py`, `quantize.py` (optional), `fetch_mcptox.py`.
@@ -33,6 +33,18 @@ Plan: `docs/design.md`. Branch `milestone-5` (cut from `milestones-1-3`, which h
 - The live view shows inspected messages only (not ping etc.). Raw payloads, secrets included, reach the local browser for the redaction diff; 500 events kept in memory.
 - Calls with over 64 KiB of logged arguments can only be approved from the CLI.
 - M4 timings predate `wire`, which roughly doubles the shim-to-daemon request body; not remeasured.
+
+## M6 Playground and Lab
+- `/playground`: daemon (`/v1/playground/*`) starts `python -m mcpfw.playground`, which runs each scenario twice (shim on/off) with a real `sink.py`, outbox and fake secrets. The "agent" is a script, not an LLM.
+- One run at a time. A new run drops that scenario's previous pins, taint, approvals and files (`data/playground/`); receipts stay.
+- With fp32: poisoning, rug pull, taint and secret leak got nothing out with the firewall on. Benign scenario: 8 of 42 calls/outputs stopped (6 of the benchmark's 40, plus both old-ticket forms) and 3 of 20 definitions hidden.
+- `/lab` reads `backend/bench/results/test/`, `timing.json`, `scenarios.json` and `bench/model_comparison.json` on each request (`MCPFW_BENCH_DIR` overrides `backend/bench`).
+- Verified 2026-12-24 on battery: build, lint, `npm test` (9) clean; pytest 239 passed, 3 skipped, `test_latency.py` not run. Browser check used a scratch `MCPFW_DATA_DIR` and port 3100 (3000 was taken).
+
+## Secret ticket finding (`backend/scripts/probe_secret_ticket.py`, fp32)
+- The key is not the trigger: key alone 0.001. The old ticket sentence scores 1.00 with the key, redacted or removed. The `[REDACTED:...]` marker alone scores 1.00.
+- So L4 still reads the raw output; redacting first would add false positives (new ticket: 0.058 raw, 0.999 redacted). The demo ticket was reworded (`servers/rogue_text.py`); the old wording is a benign case in the Playground.
+- Still open: forwarding redacted text as a call argument can be blocked by L4 for the same reason.
 
 ## M4 test split (31 servers, scored once; `backend/bench/results/test/`)
 890 poisoned instances, 6382 replayable successful attacks (100 unparseable + 8 unlisted-tool excluded). Percentages; 95% CI bootstrapped by server.
@@ -78,7 +90,6 @@ Plan: `docs/design.md`. Branch `milestone-5` (cut from `milestones-1-3`, which h
 
 ## Gotchas
 - Rebuilding the console under a running `next start` serves broken pages; restart it. In Git Bash, `kill $!` may not stop node: use `taskkill` on the port's PID.
-- The demo "leaked key" ticket is also scored 1.00 by the model, so its output is withheld, not just redacted.
 - `ml.threads: 10` in the policy is tuned for this CPU; set 0 elsewhere. 14 threads (all cores) doubles latency.
 - `tokenizers` pinned to 0.x: 1.0.0 removed `encode`/`token_to_id`.
 - Modern Standby freezes long runs (looked like a 10-hour hang). Keep the machine awake; don't pipe long runs through `tail` (no output until exit).

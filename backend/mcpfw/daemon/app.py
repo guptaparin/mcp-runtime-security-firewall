@@ -18,7 +18,7 @@ from ..engine.classifier import Classifier
 from ..engine.pipeline import Pipeline
 from ..engine.policy import PolicyFile
 from ..engine.types import InspectRequest, Verdict
-from . import auth, console
+from . import auth, console, playground
 from .events import EventBus
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
@@ -113,4 +113,5 @@ def create_app(data_dir: Path) -> FastAPI:
         return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
 
     console.register(app, pipeline, admin)
+    playground.register(app, pipeline, bus, admin)
     return app

@@ -10,7 +10,7 @@ import { DECISION, Empty, Problem, TONE } from "./ui";
 const time = (ts: number) => new Date(ts * 1000).toLocaleTimeString([], { hour12: false });
 
 /** Four cells, one per layer: the shape of a verdict at a glance. */
-function GateStrip({ layers }: { layers: LayerVerdict[] }) {
+export function GateStrip({ layers }: { layers: LayerVerdict[] }) {
   return (
     <span className="flex gap-px" aria-label={layers.map((l) => `${l.code} ${l.state}`).join(", ")}>
       {layers.map((l) => (
@@ -47,7 +47,7 @@ function GateRail({ layers }: { layers: LayerVerdict[] }) {
 
 const VIEWS = ["Redaction", "Forwarded", "Raw JSON-RPC", "Layer data"] as const;
 
-function Detail({ event }: { event: WireEvent }) {
+export function Detail({ event }: { event: WireEvent }) {
   const [view, setView] = useState<(typeof VIEWS)[number]>("Redaction");
   const decision = DECISION[event.decision];
   return (

@@ -17,6 +17,7 @@ from mcp.client.stdio import StdioServerParameters, stdio_client
 
 BACKEND = Path(__file__).resolve().parents[1]
 SERVERS = BACKEND / "servers"
+sys.path.append(str(SERVERS))
 
 
 def free_port() -> int:

@@ -70,6 +70,11 @@ def blocked_result(reason: str, modern: bool) -> dict:
     return result
 
 
+def server_id_for(name: str, command: list[str]) -> str:
+    """Tool pins are kept per wrapped command, so a different server never inherits them."""
+    return name + ":" + hashlib.sha256(json.dumps(command).encode()).hexdigest()[:16]
+
+
 def key_of(mid) -> tuple:
     return (type(mid).__name__, mid)
 
@@ -305,7 +310,7 @@ def main(argv: list[str] | None = None) -> None:
     if not command:
         parser.error("no server command given")
     name = args.name or os.path.basename(command[-1])
-    server_id = name + ":" + hashlib.sha256(json.dumps(command).encode()).hexdigest()[:16]
+    server_id = server_id_for(name, command)
 
     executable = shutil.which(command[0]) or command[0]
     child = subprocess.Popen([executable, *command[1:]], stdin=subprocess.PIPE, stdout=subprocess.PIPE)

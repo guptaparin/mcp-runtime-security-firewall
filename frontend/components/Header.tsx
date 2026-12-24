@@ -9,6 +9,8 @@ import type { ChainReport, Status } from "@/lib/types";
 const PAGES = [
   ["/", "Wire inspector"],
   ["/registry", "Policy and tools"],
+  ["/playground", "Attack playground"],
+  ["/lab", "Benchmark lab"],
 ] as const;
 
 export function Header() {

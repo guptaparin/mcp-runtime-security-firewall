@@ -6,8 +6,8 @@ export const dynamic = "force-dynamic";
 
 /** Only these daemon routes are reachable from the browser. */
 const ROUTES: Record<string, RegExp> = {
-  GET: /^(status|tools|approvals|verify|policy|events\/stream)$/,
-  POST: /^(tools\/(approve|revoke)|approvals\/[0-9a-f]+\/grant|policy\/validate)$/,
+  GET: /^(status|tools|approvals|verify|policy|events\/stream|playground\/runs\/[0-9a-f]+)$/,
+  POST: /^(tools\/(approve|revoke)|approvals\/[0-9a-f]+\/grant|policy\/validate|playground\/(poisoning|rugpull|taint|secret|benign))$/,
   PUT: /^policy$/,
 };
 const MAX_BODY = 512 * 1024;
