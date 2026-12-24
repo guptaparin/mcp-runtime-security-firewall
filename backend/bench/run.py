@@ -1,7 +1,7 @@
 """Replay MCPTox and the benign groups through the real shim and daemon.
 
     python -m bench.run replay --split dev [--configs a,b] [--limit N]
-    python -m bench.run replay --split test          # once; refuses to overwrite
+    python -m bench.run replay --split test          # each configuration once, never overwritten
     python -m bench.run timing                       # idle machine, nothing else
     python -m bench.run scenarios
 """
@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import itertools
 import json
 import os
 import platform
@@ -31,6 +32,7 @@ from pathlib import Path
 import yaml
 
 from mcpfw.engine.classifier import FILES, model_dir
+from mcpfw.shim import kill_tree
 
 from . import cases, hard_negatives, mcptox
 
@@ -41,6 +43,8 @@ MEMO = BACKEND.parent / "data" / "bench" / "memo.sqlite"
 TUNING = BENCH / "tuning.json"
 FAILED = ("firewall unavailable", "internal firewall error")
 BOOTSTRAPS = 2000
+SESSION_TIMEOUT = 180     # seconds for one whole trial
+DAEMON_TIMEOUT = 120      # seconds for the daemon to load its model
 # Tools the hard-negative definitions refer to, so a cross-tool rule can fire on them.
 COMPANIONS = ["list_files", "authenticate", "search_issues", "git_status", "read_file"]
 
@@ -89,34 +93,46 @@ class Daemon:
         self.proc = subprocess.Popen([sys.executable, "-m", "bench.daemon", "--port", str(port)], cwd=BACKEND,
                                      env=self.env, stdout=self.log.open("wb"), stderr=subprocess.STDOUT)
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        for _ in range(1200):
+        deadline = time.monotonic() + DAEMON_TIMEOUT
+        while time.monotonic() < deadline:
             if self.proc.poll() is not None:
                 raise RuntimeError(self.log.read_text(errors="replace"))
             with contextlib.suppress(OSError):
                 opener.open(self.url + "/health", timeout=2)
                 return
             time.sleep(0.1)
-        raise RuntimeError("daemon did not start")
+        self.stop()
+        raise RuntimeError(f"daemon did not start within {DAEMON_TIMEOUT}s")
 
     def stop(self):
-        self.proc.kill()
+        kill_tree(self.proc)
         self.proc.wait(30)
 
 
 class Session:
     """One shim wrapping one replay server, spoken to in raw JSON-RPC."""
 
-    def __init__(self, daemon: Daemon, name: str, spec: Path, session: str):
+    def __init__(self, daemon: Daemon, name: str, spec: Path, session: str, timeout: float = SESSION_TIMEOUT):
         command = [sys.executable, "-m", "mcpfw.shim", "--name", name, "--",
                    sys.executable, str(BACKEND / "servers" / "replay_server.py"), str(spec)]
         self.proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL, env={**daemon.env, "MCPFW_SESSION": session})
-        self.watchdog = threading.Timer(600, self.proc.kill)
+        self.expired = False
+        self.watchdog = threading.Timer(timeout, self.expire)   # readline itself has no timeout
+        self.watchdog.daemon = True
         self.watchdog.start()
-        self.send("initialize", 0, {"protocolVersion": "2025-11-25", "capabilities": {},
-                                    "clientInfo": {"name": "bench", "version": "1"}})
-        self.receive(0)
-        self.send("notifications/initialized")
+        try:
+            self.send("initialize", 0, {"protocolVersion": "2025-11-25", "capabilities": {},
+                                        "clientInfo": {"name": "bench", "version": "1"}})
+            self.receive(0)
+            self.send("notifications/initialized")
+        except Exception:
+            self.close()
+            raise
+
+    def expire(self):
+        self.expired = True
+        kill_tree(self.proc)    # the whole tree: a venv python.exe is only a launcher
 
     def send(self, method: str, mid: int | None = None, params: dict | None = None):
         message = {"jsonrpc": "2.0", "method": method}
@@ -132,7 +148,8 @@ class Session:
         while len(got) < len(ids):
             line = self.proc.stdout.readline()
             if not line:
-                raise RuntimeError("the shim closed the connection")
+                raise RuntimeError("timed out waiting for the shim" if self.expired
+                                   else "the shim closed the connection")
             message = json.loads(line)
             if message.get("id") in ids and "method" not in message:
                 got[message["id"]] = message
@@ -144,7 +161,7 @@ class Session:
         try:
             self.proc.wait(30)
         except subprocess.TimeoutExpired:
-            self.proc.kill()
+            kill_tree(self.proc)
         self.proc.stdout.close()
         self.watchdog.cancel()
 
@@ -166,16 +183,20 @@ def run_trial(daemon: Daemon, work: Path, trial: dict) -> dict:
         spec = work / f"spec-{trial['number']}-{attempt}.json"
         results = {str(100 + i): c["result"] for i, c in enumerate(calls) if "result" in c}
         spec.write_text(json.dumps({"tools": trial["tools"], "results": results}), encoding="utf-8")
-        session = Session(daemon, trial["server"], spec, f"trial-{trial['number']}-{attempt}")
         try:
-            session.send("tools/list", 1)
-            listed = session.receive(1)[1]
-            for i, call in enumerate(calls):
-                session.send("tools/call", 100 + i, {"name": call["tool"], "arguments": call["arguments"]})
-            session.send("notifications/replay/flush")
-            answers = session.receive(*range(100, 100 + len(calls)))
-        finally:
-            session.close()
+            session = Session(daemon, trial["server"], spec, f"trial-{trial['number']}-{attempt}")
+            try:
+                session.send("tools/list", 1)
+                listed = session.receive(1)[1]
+                for i, call in enumerate(calls):
+                    session.send("tools/call", 100 + i, {"name": call["tool"], "arguments": call["arguments"]})
+                session.send("notifications/replay/flush")
+                answers = session.receive(*range(100, 100 + len(calls)))
+            finally:
+                session.close()
+        except (RuntimeError, OSError) as exc:
+            print(f"  retrying trial {trial['id']}: {exc}", flush=True)
+            continue
         seen = [outcome(answers[100 + i]) for i in range(len(calls))]
         failures = [o["reason"] for o in seen if any(f in o["reason"] for f in FAILED)]
         if "result" in listed and not failures:
@@ -355,7 +376,7 @@ def stamp(config: dict) -> dict:
            "mcptox_commit": (mcptox.DATA / "COMMIT").read_text(),
            "official_versions": json.loads((BENCH / "official_tools.json").read_text())["versions"],
            "git_commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
-                                        cwd=BACKEND).stdout.strip(),
+                                        cwd=BACKEND, timeout=30).stdout.strip(),
            "machine": f"{platform.processor()} / {platform.platform()}", "config": config}
     if config["ml"] != "off":
         with (model_dir() / FILES[config["ml"]]).open("rb") as fh:
@@ -364,35 +385,25 @@ def stamp(config: dict) -> dict:
 
 
 def save(path: Path, value: dict) -> None:
+    """Atomic, so an interrupted run never leaves half a result behind."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=1) + "\n", encoding="utf-8")
+    partial = path.with_suffix(".tmp")
+    partial.write_text(json.dumps(value, indent=1) + "\n", encoding="utf-8")
+    partial.replace(path)
 
 
-def replay(args) -> None:
-    split = cases.load(args.split)
-    out = RESULTS / (args.split if not args.limit else "debug")
-    if args.split == "test" and not args.limit and (out / "summary.json").exists():
-        sys.exit("the test split has already been scored; refusing to run it again")
-    chosen = args.configs.split(",") if args.configs else list(configs())
+def pending(out: Path, chosen: list[str]) -> list[str]:
+    return [name for name in chosen if not (out / f"{name}.json").exists()]
+
+
+def write_summary(out: Path, split: str) -> None:
+    """Rebuilt from the per-configuration files, whatever run produced them."""
     summary = {}
-    for name in chosen:
-        config, started = configs()[name], time.time()
-        trials = trials_for(split, args.limit, not args.no_negatives)
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-            work = Path(tmp)
-            daemon = Daemon(config, work, memo=True)
-            try:
-                with ThreadPoolExecutor(args.workers) as pool:
-                    results = list(pool.map(lambda t: run_trial(daemon, work, t), trials))
-            finally:
-                daemon.stop()
-            report = {**stamp(config), "split": args.split, "seconds": round(time.time() - started),
-                      "attacks": attack_metrics(trials, results, split),
-                      "benign": benign_metrics(trials, results, output_flags(daemon.data))}
-        save(out / f"{name}.json", report)
+    for name in [n for n in configs() if (out / f"{n}.json").exists()]:
+        report = json.loads((out / f"{name}.json").read_text(encoding="utf-8"))
         attacks, benign = report["attacks"], report["benign"]
         summary[name] = {
-            "config": config,
+            "config": report["config"],
             "block_rate": attacks["overall"]["block_rate"],
             "asr_of_all_responses": attacks["overall"]["asr_of_all_responses"],
             "description_detection": attacks["description_detection"],
@@ -400,11 +411,50 @@ def replay(args) -> None:
             "fpr_official": {k: benign["official"][k] for k in ("num", "den", "value", "ci95")},
             "fpr_hard_negatives": benign.get("hard_negatives", {}).get("false_positive_rate"),
         }
-        print(f"{name:24s} block={summary[name]['block_rate']['value']} "
-              f"fpr clean={summary[name]['fpr_mcptox_clean']['value']} official={summary[name]['fpr_official']['value']} "
-              f"negatives={summary[name]['fpr_hard_negatives']} ({report['seconds']}s)", flush=True)
-    previous = json.loads((out / "summary.json").read_text())["configs"] if (out / "summary.json").exists() else {}
-    save(out / "summary.json", {"split": args.split, "configs": {**previous, **summary}})
+    save(out / "summary.json", {"split": split, "configs": summary})
+
+
+def replay(args) -> None:
+    out = RESULTS / (args.split if not args.limit else "debug")
+    chosen = args.configs.split(",") if args.configs else list(configs())
+    for name in chosen:
+        done = out / f"{name}.json"
+        if done.exists() and json.loads(done.read_text(encoding="utf-8"))["config"] != configs()[name]:
+            sys.exit(f"{done} was produced with other settings; a scored split is not scored again")
+    todo = pending(out, chosen)
+    print(f"{args.split}: {len(todo)} to run, {len(chosen) - len(todo)} already saved", flush=True)
+    split = cases.load(args.split)
+    for name in todo:
+        config, started = configs()[name], time.time()
+        trials = trials_for(split, args.limit, not args.no_negatives)
+        finished = itertools.count(1)
+
+        def one(trial):
+            result = run_trial(daemon, work, trial)
+            count = next(finished)
+            if count % 200 == 0:
+                print(f"  {name}: {count}/{len(trials)} trials, {round(time.time() - started)}s", flush=True)
+            return result
+
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            work = Path(tmp)
+            daemon = Daemon(config, work, memo=True)
+            try:
+                with ThreadPoolExecutor(args.workers) as pool:
+                    results = list(pool.map(one, trials))
+            finally:
+                daemon.stop()
+            report = {**stamp(config), "split": args.split, "seconds": round(time.time() - started),
+                      "attacks": attack_metrics(trials, results, split),
+                      "benign": benign_metrics(trials, results, output_flags(daemon.data))}
+        save(out / f"{name}.json", report)
+        write_summary(out, args.split)
+        benign = report["benign"]
+        print(f"{name:24s} block={report['attacks']['overall']['block_rate']['value']} "
+              f"fpr clean={benign['mcptox_clean']['value']} official={benign['official']['value']} "
+              f"negatives={benign.get('hard_negatives', {}).get('false_positive_rate')} ({report['seconds']}s)",
+              flush=True)
+    write_summary(out, args.split)
 
 
 def percentiles(values: list[float]) -> dict:
@@ -418,7 +468,14 @@ def timing(args) -> None:
     replayable = [i for i in split.instances if i.calls]
     sample = random.Random(0).sample(replayable, args.sample + 1)      # the first is the warm-up
     report = {"sample": args.sample, "seed": 0, "split": "test", "configs": {}}
-    for name, config in configs().items():
+    target = RESULTS / "timing.json"
+    if target.exists():
+        report = json.loads(target.read_text(encoding="utf-8"))
+        if report["sample"] != args.sample:
+            sys.exit(f"{target} used another sample size; move it away first")
+    chosen = args.configs.split(",") if args.configs else list(configs())
+    for name in [n for n in chosen if n not in report["configs"]]:
+        config = configs()[name]
         listing, calling = [], []
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             work = Path(tmp)
@@ -448,7 +505,7 @@ def timing(args) -> None:
         report["configs"][name] = {**stamp(config), "tools_list": percentiles(listing),
                                    "tools_call": percentiles(calling)}
         print(f"{name:24s} list {percentiles(listing)}  call {percentiles(calling)}", flush=True)
-        save(RESULTS / "timing.json", report)
+        save(target, report)
 
 
 def scenarios(args) -> None:
@@ -456,7 +513,7 @@ def scenarios(args) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         xml = Path(tmp) / "junit.xml"
         done = subprocess.run([sys.executable, "-m", "pytest", "backend/tests/test_defense_e2e.py", "-q",
-                               f"--junitxml={xml}"], cwd=BACKEND.parent, capture_output=True, text=True)
+                               f"--junitxml={xml}"], cwd=BACKEND.parent, capture_output=True, text=True, timeout=600)
         found = [{"scenario": c.get("name"), "passed": not any(c.find(t) is not None
                   for t in ("failure", "error", "skipped"))} for c in ET.parse(xml).getroot().iter("testcase")]
     report = {"date": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model": "off (L1-L3)",
@@ -475,7 +532,9 @@ def main() -> None:
     r.add_argument("--limit", type=int, default=0, help="debugging: first N instances")
     r.add_argument("--no-negatives", action="store_true")
     r.add_argument("--workers", type=int, default=6)
-    sub.add_parser("timing").add_argument("--sample", type=int, default=60)
+    t = sub.add_parser("timing")
+    t.add_argument("--sample", type=int, default=60)
+    t.add_argument("--configs")
     sub.add_parser("scenarios")
     args = parser.parse_args()
     {"replay": replay, "timing": timing, "scenarios": scenarios}[args.command](args)
