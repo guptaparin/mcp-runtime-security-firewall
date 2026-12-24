@@ -14,8 +14,21 @@
   3. Cross-tool taint tracking (untrusted read tool output -> blocks/flags sensitive write/egress tool calls).
   4. Offline local ONNX prompt-injection classifier (`onnxruntime` + `tokenizers`, no PyTorch needed at inference) scanning tool descriptions, arguments, and tool outputs.
 
-# Status (2026-12-24): Milestones 1-6 built. HARD STOP: wait for the user before Milestone 7.
-Plan: `docs/design.md`. Branch `milestone-6` (cut from `milestone-5`; `milestones-1-3` holds M1-M4; no `main` yet, nothing pushed).
+# Status (2026-12-24): Milestones 1-7 built, merged to local `main`. STOP: the user inspects the UI and pushes.
+Plan: `docs/design.md`. `milestones-1-3`, `milestone-5` and `milestone-6` are contained in `main`. Nothing pushed, no remote.
+
+## M7 release prep
+- `start.ps1` / `start.sh` -> `python -m mcpfw.launcher [--build]`: daemon + built console, Ctrl+C stops both, console port 3000, then 3100-3120. A daemon port already in use is an error.
+- `LICENSE` (MIT), `examples/mcp.json` (needs `MCPFW_HOME`), `README.md`.
+- Verified on AC: full pytest incl. latency (246 passed, 3 skipped), `npm run build`, `lint`, `test` (9) clean. All 5 Playground scenarios re-run through the launcher match the README; receipt chain ok.
+- Real Ctrl+C on `start.ps1` left no processes. Filesystem (18) and memory (9) official servers list and answer through the shim, none hidden.
+- **Not tested:** `start.sh` on macOS/Linux (only `--help` in Git Bash), the first-run bootstrap (venv, pip, `npm ci`) from a clean clone, the example config inside Claude Code itself.
+- `fetch` server's one tool is hidden by the default policy.
+
+## Latency after M5 display forwarding
+- A/B on AC, M4 `a7c5b5f` vs M5 `f115b6f`, 4 alternated rounds: no measurable change. Median p50/p95 ms, M4 -> M5:
+  rules call 42/66 -> 44/65; hybrid call 51/87 -> 54/84; rules list 100/147 -> 100/152; hybrid list 412/1864 -> 428/1850; rules 200 KB result 36/66 -> 35/61.
+- `test_latency.py` on AC: full window p50 322-344, p95 378-400 ms; short 15 / 16-20 ms. It times the model only, not the proxy path.
 
 ## Run
 - Setup: `python -m venv .venv; .venv\Scripts\pip install -e .[dev]`, then `backend/scripts/fetch_model.py`, `quantize.py` (optional), `fetch_mcptox.py`.
@@ -32,7 +45,7 @@ Plan: `docs/design.md`. Branch `milestone-6` (cut from `milestone-5`; `milestone
 - Daemon additions: `/v1/events/stream` (SSE), `status`, `tools`, `approvals`, `verify`, `policy`. The shim now sends the JSON-RPC message as `wire` (event memory only, never stored). Tool approval requires the reviewed `current_hash`.
 - The live view shows inspected messages only (not ping etc.). Raw payloads, secrets included, reach the local browser for the redaction diff; 500 events kept in memory.
 - Calls with over 64 KiB of logged arguments can only be approved from the CLI.
-- M4 timings predate `wire`, which roughly doubles the shim-to-daemon request body; not remeasured.
+- `wire` roughly doubles the shim-to-daemon request body; measured cost is within noise (see above).
 
 ## M6 Playground and Lab
 - `/playground`: daemon (`/v1/playground/*`) starts `python -m mcpfw.playground`, which runs each scenario twice (shim on/off) with a real `sink.py`, outbox and fake secrets. The "agent" is a script, not an LLM.
@@ -86,9 +99,11 @@ Plan: `docs/design.md`. Branch `milestone-6` (cut from `milestone-5`; `milestone
 - FP32 is the default (user's call). int8pc stays selectable.
 - Cross-tool variants: `override` chosen (`ordered`/`sensitive` broke the 5% dev FPR cap). Selection rule is in `bench/tune.py`.
 - Latency margin on a full window is ~20 ms; run `test_latency.py` on an idle machine.
-- **Latency check currently FAILS on battery**: 2026-12-24 after the icon fix, fp32 full window p95 1247-1254 ms (twice), short 71-81 ms, with Brave also using CPU. Same morning on AC: 482 / 17 ms, passed. The timed code did not change. Rerun on AC power.
+- **Latency check FAILS on battery** (passes on AC): 2026-12-24 after the icon fix, fp32 full window p95 1247-1254 ms (twice), short 71-81 ms, with Brave also using CPU. Same morning on AC: 482 / 17 ms, passed. The timed code did not change.
 
 ## Gotchas
+- "Plugged in" is not proof: check `(Get-CimInstance Win32_Battery).BatteryStatus` is 2 before timing.
+- Python `open(path, 'w', newline=<bad value>)` truncates the file before it raises.
 - Rebuilding the console under a running `next start` serves broken pages; restart it. In Git Bash, `kill $!` may not stop node: use `taskkill` on the port's PID.
 - `ml.threads: 10` in the policy is tuned for this CPU; set 0 elsewhere. 14 threads (all cores) doubles latency.
 - `tokenizers` pinned to 0.x: 1.0.0 removed `encode`/`token_to_id`.
