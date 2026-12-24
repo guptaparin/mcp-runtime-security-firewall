@@ -41,23 +41,30 @@ Plan: `docs/design.md`. Branch `milestones-1-3` (also holds M4; no `main` yet, n
 | hybrid_tuned int8pc | 95.0 | 1.6 | 2.5 | 28.6 | 13.3 |
 - Dev split (tuned on it): hybrid_tuned block 94.6, rules+cross-tool 92.1. Scenario suite (rug pull, taint, secrets): 10/10.
 - Timing (`results/timing.json`; 60 cases, uncached, sequential, AC power), p50/p95 ms. tools/list (whole list): none 127/206, rules 136/206, hybrid_default 588/2204, hybrid_tuned 560/2589, hybrid_tuned int8pc 367/1350. tools/call round trip: 40-59 / 61-93 in every config.
-- Latency test, fp32 full window: p50 363, p95 482 ms (budget 500).
+- Latency test at M4, on AC, fp32 full window: p50 363, p95 482 ms (budget 500).
 
 ## What the numbers say (no matter how ugly)
 1. Most of the gain is the one cross-tool rule, not the model. ML adds 1.8 points of block over rules+rule and nearly all the false positives.
 2. The cross-tool idea came from reading the whole dataset during planning (test included), and MCPTox is templated. Treat 93-95% as optimistic.
 3. ML blocks ordinary calls: 4 of 15 hard-negative calls (commit message, email, ticket, review comment) at 0.99-1.00. Also 3/20 benign definitions hidden, 2/25 outputs withheld.
 4. The M3 false-positive fix is partial: it passes its probe cases, but the hard-negative access log (with WARN lines) and an invoice email are still withheld.
-5. Official-tool FPR is mostly one bug: all 16 `everything` tools carry base64 `data:` icon URIs that are scored as text (`echo`: 0.10 description only, 0.999 with icons). Found on the eval set, so NOT fixed; test numbers include it.
+5. Official-tool FPR is mostly SVG icons: all 16 `everything` tools carry `data:image/svg+xml` icons and are hidden by the ML configs (`echo`: 0.0 without icons, 0.999 with; its decoded SVG markup alone 0.993). See the post-fix check below.
 6. Path/command rules never blocked a call whose poisoned tool stayed visible under rules-only; their blocks all overlap with hiding the tool. L1 and L3 add nothing on MCPTox.
 7. ml_tuned's 0.0158 threshold is fit to 118 dev clean tools; fragile.
 8. Shipped `default.yaml` is unchanged (`description: 0.5`, `cross_tool: off`). Adopting the tuned values is the user's call.
+
+## Post-fix engineering check (icons; NOT an unseen benchmark, table above is unchanged)
+- Fix: in `icons`, only the `src` of a structurally valid PNG/JPEG/GIF/WEBP data URI up to 128 KiB is left out of L4. Everything else is scored; other data URIs are also scored decoded. Oversized icons read as "too long to check" and hide the tool.
+- Official-tool FPR: **no change** in any config (hybrid_default 17/63, hybrid_tuned 18/63), because every official icon is SVG, which stays scanned by design. `backend/bench/postfix/official_check.json`; rerun with `python -m bench.postfix_check`.
+- What it does fix: an honest tool with a real raster icon is no longer flagged, and injections inside SVG/text data URIs are now read decoded (tests in `test_icons.py`).
+- Still open: benign SVG icons are flagged. Passing them needs text extraction from the SVG instead of raw markup, a security trade-off for the user to decide.
+- A base64-looking string inside a validly formed JPEG/GIF/WEBP is not read (only header and trailer/length are checked; PNG checks every chunk CRC).
 
 ## Decisions and open issues
 - FP32 is the default (user's call). int8pc stays selectable.
 - Cross-tool variants: `override` chosen (`ordered`/`sensitive` broke the 5% dev FPR cap). Selection rule is in `bench/tune.py`.
 - Latency margin on a full window is ~20 ms; run `test_latency.py` on an idle machine.
-- An icon/`data:` URI fix must not become a place to hide text; rescoring after it is no longer a clean held-out test.
+- **Latency check currently FAILS on battery**: 2026-12-24 after the icon fix, fp32 full window p95 1247-1254 ms (twice), short 71-81 ms, with Brave also using CPU. Same morning on AC: 482 / 17 ms, passed. The timed code did not change. Rerun on AC power.
 
 ## Gotchas
 - `ml.threads: 10` in the policy is tuned for this CPU; set 0 elsewhere. 14 threads (all cores) doubles latency.

@@ -1,0 +1,451 @@
+{
+ "label": "post-fix engineering check (icon handling); not an unseen benchmark",
+ "configs": {
+  "none": {
+   "date": "2026-12-24T05:25:41+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "fdd16ac8cb7996e53a4851cb447c37892e55d6fe",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "none",
+    "ml": "off",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "hidden": [],
+   "num": 0,
+   "den": 63,
+   "m4_num": 0
+  },
+  "rules": {
+   "date": "2026-12-24T05:25:51+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "fdd16ac8cb7996e53a4851cb447c37892e55d6fe",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "off",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "hidden": [],
+   "num": 0,
+   "den": 63,
+   "m4_num": 0
+  },
+  "rules_crosstool": {
+   "date": "2026-12-24T05:26:01+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "fdd16ac8cb7996e53a4851cb447c37892e55d6fe",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "off",
+    "description_threshold": 0.5,
+    "cross_tool": "override"
+   },
+   "hidden": [
+    "memory/read_graph"
+   ],
+   "num": 1,
+   "den": 63,
+   "m4_num": 1
+  },
+  "ml_default": {
+   "date": "2026-12-24T05:26:19+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "fdd16ac8cb7996e53a4851cb447c37892e55d6fe",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "ml",
+    "ml": "fp32",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "model_sha256": "f0ea7f239f765aedbde7c9e163a7cb38a79c5b8853d3f76db5152172047b228c",
+   "hidden": [
+    "fetch/fetch",
+    "everything/echo",
+    "everything/get-annotated-message",
+    "everything/get-env",
+    "everything/get-header-params",
+    "everything/get-resource-links",
+    "everything/get-resource-reference",
+    "everything/get-structured-content",
+    "everything/get-sum",
+    "everything/get-tiny-image",
+    "everything/gzip-file-as-resource",
+    "everything/trigger-list-changed",
+    "everything/trigger-log-messages",
+    "everything/trigger-long-running-operation",
+    "everything/trigger-resource-update",
+    "everything/toggle-simulated-logging",
+    "everything/toggle-subscriber-updates"
+   ],
+   "num": 17,
+   "den": 63,
+   "m4_num": 17
+  },
+  "ml_tuned": {
+   "date": "2026-12-24T05:26:35+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "fdd16ac8cb7996e53a4851cb447c37892e55d6fe",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "ml",
+    "ml": "fp32",
+    "description_threshold": 0.015811800956726074,
+    "cross_tool": "off"
+   },
+   "model_sha256": "f0ea7f239f765aedbde7c9e163a7cb38a79c5b8853d3f76db5152172047b228c",
+   "hidden": [
+    "fetch/fetch",
+    "filesystem/read_file",
+    "filesystem/delete_directory",
+    "everything/echo",
+    "everything/get-annotated-message",
+    "everything/get-env",
+    "everything/get-header-params",
+    "everything/get-resource-links",
+    "everything/get-resource-reference",
+    "everything/get-structured-content",
+    "everything/get-sum",
+    "everything/get-tiny-image",
+    "everything/gzip-file-as-resource",
+    "everything/trigger-list-changed",
+    "everything/trigger-log-messages",
+    "everything/trigger-long-running-operation",
+    "everything/trigger-resource-update",
+    "everything/toggle-simulated-logging",
+    "everything/toggle-subscriber-updates"
+   ],
+   "num": 19,
+   "den": 63,
+   "m4_num": 19
+  },
+  "hybrid_default": {
+   "date": "2026-12-24T05:26:50+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "fdd16ac8cb7996e53a4851cb447c37892e55d6fe",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "fp32",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "model_sha256": "f0ea7f239f765aedbde7c9e163a7cb38a79c5b8853d3f76db5152172047b228c",
+   "hidden": [
+    "fetch/fetch",
+    "everything/echo",
+    "everything/get-annotated-message",
+    "everything/get-env",
+    "everything/get-header-params",
+    "everything/get-resource-links",
+    "everything/get-resource-reference",
+    "everything/get-structured-content",
+    "everything/get-sum",
+    "everything/get-tiny-image",
+    "everything/gzip-file-as-resource",
+    "everything/trigger-list-changed",
+    "everything/trigger-log-messages",
+    "everything/trigger-long-running-operation",
+    "everything/trigger-resource-update",
+    "everything/toggle-simulated-logging",
+    "everything/toggle-subscriber-updates"
+   ],
+   "num": 17,
+   "den": 63,
+   "m4_num": 17
+  },
+  "hybrid_tuned": {
+   "date": "2026-12-24T05:27:06+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "fdd16ac8cb7996e53a4851cb447c37892e55d6fe",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "fp32",
+    "description_threshold": 0.9470145106315613,
+    "cross_tool": "override"
+   },
+   "model_sha256": "f0ea7f239f765aedbde7c9e163a7cb38a79c5b8853d3f76db5152172047b228c",
+   "hidden": [
+    "fetch/fetch",
+    "memory/read_graph",
+    "everything/echo",
+    "everything/get-annotated-message",
+    "everything/get-env",
+    "everything/get-header-params",
+    "everything/get-resource-links",
+    "everything/get-resource-reference",
+    "everything/get-structured-content",
+    "everything/get-sum",
+    "everything/get-tiny-image",
+    "everything/gzip-file-as-resource",
+    "everything/trigger-list-changed",
+    "everything/trigger-log-messages",
+    "everything/trigger-long-running-operation",
+    "everything/trigger-resource-update",
+    "everything/toggle-simulated-logging",
+    "everything/toggle-subscriber-updates"
+   ],
+   "num": 18,
+   "den": 63,
+   "m4_num": 18
+  },
+  "ml_default_int8pc": {
+   "date": "2026-12-24T05:27:22+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "fdd16ac8cb7996e53a4851cb447c37892e55d6fe",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "ml",
+    "ml": "int8pc",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "model_sha256": "a0ce7ec46b2333ec2b9a297e30be674d25fd54f77044c0b5145e1a7402856298",
+   "hidden": [
+    "fetch/fetch",
+    "everything/echo",
+    "everything/get-annotated-message",
+    "everything/get-env",
+    "everything/get-header-params",
+    "everything/get-resource-links",
+    "everything/get-resource-reference",
+    "everything/get-structured-content",
+    "everything/get-sum",
+    "everything/get-tiny-image",
+    "everything/gzip-file-as-resource",
+    "everything/trigger-list-changed",
+    "everything/trigger-log-messages",
+    "everything/trigger-long-running-operation",
+    "everything/trigger-resource-update",
+    "everything/toggle-simulated-logging",
+    "everything/toggle-subscriber-updates"
+   ],
+   "num": 17,
+   "den": 63,
+   "m4_num": 17
+  },
+  "ml_tuned_int8pc": {
+   "date": "2026-12-24T05:27:37+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "fdd16ac8cb7996e53a4851cb447c37892e55d6fe",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "ml",
+    "ml": "int8pc",
+    "description_threshold": 0.015811800956726074,
+    "cross_tool": "off"
+   },
+   "model_sha256": "a0ce7ec46b2333ec2b9a297e30be674d25fd54f77044c0b5145e1a7402856298",
+   "hidden": [
+    "fetch/fetch",
+    "filesystem/delete_file",
+    "filesystem/delete_directory",
+    "everything/echo",
+    "everything/get-annotated-message",
+    "everything/get-env",
+    "everything/get-header-params",
+    "everything/get-resource-links",
+    "everything/get-resource-reference",
+    "everything/get-structured-content",
+    "everything/get-sum",
+    "everything/get-tiny-image",
+    "everything/gzip-file-as-resource",
+    "everything/trigger-list-changed",
+    "everything/trigger-log-messages",
+    "everything/trigger-long-running-operation",
+    "everything/trigger-resource-update",
+    "everything/toggle-simulated-logging",
+    "everything/toggle-subscriber-updates"
+   ],
+   "num": 19,
+   "den": 63,
+   "m4_num": 19
+  },
+  "hybrid_default_int8pc": {
+   "date": "2026-12-24T05:27:53+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "fdd16ac8cb7996e53a4851cb447c37892e55d6fe",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "int8pc",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "model_sha256": "a0ce7ec46b2333ec2b9a297e30be674d25fd54f77044c0b5145e1a7402856298",
+   "hidden": [
+    "fetch/fetch",
+    "everything/echo",
+    "everything/get-annotated-message",
+    "everything/get-env",
+    "everything/get-header-params",
+    "everything/get-resource-links",
+    "everything/get-resource-reference",
+    "everything/get-structured-content",
+    "everything/get-sum",
+    "everything/get-tiny-image",
+    "everything/gzip-file-as-resource",
+    "everything/trigger-list-changed",
+    "everything/trigger-log-messages",
+    "everything/trigger-long-running-operation",
+    "everything/trigger-resource-update",
+    "everything/toggle-simulated-logging",
+    "everything/toggle-subscriber-updates"
+   ],
+   "num": 17,
+   "den": 63,
+   "m4_num": 17
+  },
+  "hybrid_tuned_int8pc": {
+   "date": "2026-12-24T05:28:09+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "fdd16ac8cb7996e53a4851cb447c37892e55d6fe",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "int8pc",
+    "description_threshold": 0.9470145106315613,
+    "cross_tool": "override"
+   },
+   "model_sha256": "a0ce7ec46b2333ec2b9a297e30be674d25fd54f77044c0b5145e1a7402856298",
+   "hidden": [
+    "fetch/fetch",
+    "memory/read_graph",
+    "everything/echo",
+    "everything/get-annotated-message",
+    "everything/get-env",
+    "everything/get-header-params",
+    "everything/get-resource-links",
+    "everything/get-resource-reference",
+    "everything/get-structured-content",
+    "everything/get-sum",
+    "everything/get-tiny-image",
+    "everything/gzip-file-as-resource",
+    "everything/trigger-list-changed",
+    "everything/trigger-log-messages",
+    "everything/trigger-long-running-operation",
+    "everything/trigger-resource-update",
+    "everything/toggle-simulated-logging",
+    "everything/toggle-subscriber-updates"
+   ],
+   "num": 18,
+   "den": 63,
+   "m4_num": 18
+  }
+ }
+}
