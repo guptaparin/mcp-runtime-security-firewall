@@ -14,8 +14,8 @@
   3. Cross-tool taint tracking (untrusted read tool output -> blocks/flags sensitive write/egress tool calls).
   4. Offline local ONNX prompt-injection classifier (`onnxruntime` + `tokenizers`, no PyTorch needed at inference) scanning tool descriptions, arguments, and tool outputs.
 
-# Status (2026-12-24): Milestones 1-7 built, merged to local `main`. STOP: the user inspects the UI and pushes.
-Plan: `docs/design.md`. `milestones-1-3`, `milestone-5` and `milestone-6` are contained in `main`. Nothing pushed, no remote.
+# Status (2026-12-24): Milestones 1-7 built and published: https://github.com/guptaparin/mcp-runtime-security-firewall
+Plan: `docs/design.md`. Only `main` is pushed (`origin`). Local `milestones-1-3`, `milestone-5`, `milestone-6` and `refs/original/*` keep the pre-publication history with the personal email: never push them (no `--all`, no `--mirror`). Commit as the repo-local noreply identity. Old hashes: `docs/commit-map.md`. README screenshots: `docs/screenshots/`.
 
 ## M7 release prep
 - `start.ps1` / `start.sh` -> `python -m mcpfw.launcher [--build]`: daemon + built console, Ctrl+C stops both, console port 3000, then 3100-3120. A daemon port already in use is an error.
@@ -26,7 +26,7 @@ Plan: `docs/design.md`. `milestones-1-3`, `milestone-5` and `milestone-6` are co
 - `fetch` server's one tool is hidden by the default policy.
 
 ## Latency after M5 display forwarding
-- A/B on AC, M4 `a7c5b5f` vs M5 `f115b6f`, 4 alternated rounds: no measurable change. Median p50/p95 ms, M4 -> M5:
+- A/B on AC, M4 `70b02a4` vs M5 `4b27d39`, 4 alternated rounds: no measurable change. Median p50/p95 ms, M4 -> M5:
   rules call 42/66 -> 44/65; hybrid call 51/87 -> 54/84; rules list 100/147 -> 100/152; hybrid list 412/1864 -> 428/1850; rules 200 KB result 36/66 -> 35/61.
 - `test_latency.py` on AC: full window p50 322-344, p95 378-400 ms; short 15 / 16-20 ms. It times the model only, not the proxy path.
 

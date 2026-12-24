@@ -178,7 +178,7 @@ Most false positives on official tools come from icons: all 16 tools of the refe
 .venv\Scripts\python backend\scripts\fetch_mcptox.py
 ```
 
-Then, from `backend/`, `python -m bench.run replay --split dev|test`, `-m bench.run timing`, `-m bench.run scenarios` and `-m bench.report dev|test`. Saved configurations are never rescored.
+Then, from `backend/`, `python -m bench.run replay --split dev|test`, `-m bench.run timing`, `-m bench.run scenarios` and `-m bench.report dev|test`. Saved configurations are never rescored. Commit hashes recorded in the result files are listed in [`docs/commit-map.md`](docs/commit-map.md).
 
 ## Threat model and limitations
 
