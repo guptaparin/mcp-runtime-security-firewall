@@ -19,7 +19,7 @@ It is a portfolio and research project. It reduces some attacks and misses other
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     C["MCP client<br/>(e.g. Claude Code)"] <-->|"stdio JSON-RPC"| S["mcpfw-proxy<br/>stdio shim"]
     S <-->|"stdio JSON-RPC"| T["Real MCP server"]
     S <-->|"inspect / verdict<br/>loopback HTTP + token"| D
