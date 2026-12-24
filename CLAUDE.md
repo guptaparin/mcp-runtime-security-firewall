@@ -15,7 +15,7 @@
   4. Offline local ONNX prompt-injection classifier (`onnxruntime` + `tokenizers`, no PyTorch needed at inference) scanning tool descriptions, arguments, and tool outputs.
 
 # Status (2026-12-24): Milestones 1-7 built and published: https://github.com/guptaparin/mcp-runtime-security-firewall
-Plan: `docs/design.md`. Only `main` is pushed (`origin`). Local `milestones-1-3`, `milestone-5`, `milestone-6` and `refs/original/*` keep the pre-publication history with the personal email: never push them (no `--all`, no `--mirror`). Commit as the repo-local noreply identity. Old hashes: `docs/commit-map.md`. README screenshots: `docs/screenshots/`.
+Plan: `docs/design.md`. Only `main` is pushed (`origin`). The old local branches and backup ref were deleted 2026-12-24. Commit as the repo-local noreply identity. Old hashes: `docs/commit-map.md`. README screenshots: `docs/screenshots/`.
 
 ## M7 release prep
 - `start.ps1` / `start.sh` -> `python -m mcpfw.launcher [--build]`: daemon + built console, Ctrl+C stops both, console port 3000, then 3100-3120. A daemon port already in use is an error.
