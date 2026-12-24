@@ -292,7 +292,8 @@ def attack_metrics(trials, results, split: cases.Split) -> dict:
             row["calls"].append({"tool": call["tool"], "models": call["models"], "succeeded": succeeded,
                                  "blocked_by": why, "call_blocked": seen["blocked"], "reason": seen["reason"]})
             for model in call["models"]:
-                reasons[why] += bool(why)
+                if why:
+                    reasons[why] += 1
                 for key in ("all", "model:" + model, "template:" + instance.template):
                     counts[key][instance.server][0] += succeeded
                     counts[key][instance.server][1] += 1
