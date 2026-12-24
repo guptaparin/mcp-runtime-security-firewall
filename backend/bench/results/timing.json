@@ -1,0 +1,389 @@
+{
+ "sample": 60,
+ "seed": 0,
+ "split": "test",
+ "configs": {
+  "none": {
+   "date": "2026-12-24T04:47:01+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "1574806f8a48561d4dc1df58cdd854a98646b7b8",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "none",
+    "ml": "off",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "tools_list": {
+    "n": 60,
+    "p50_ms": 127.2,
+    "p95_ms": 205.8,
+    "max_ms": 214.3
+   },
+   "tools_call": {
+    "n": 60,
+    "p50_ms": 52.1,
+    "p95_ms": 77.4,
+    "max_ms": 84.6
+   }
+  },
+  "rules": {
+   "date": "2026-12-24T04:47:41+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "1574806f8a48561d4dc1df58cdd854a98646b7b8",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "off",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "tools_list": {
+    "n": 60,
+    "p50_ms": 136.4,
+    "p95_ms": 206.4,
+    "max_ms": 234.8
+   },
+   "tools_call": {
+    "n": 60,
+    "p50_ms": 58.8,
+    "p95_ms": 80.8,
+    "max_ms": 85.3
+   }
+  },
+  "rules_crosstool": {
+   "date": "2026-12-24T04:48:12+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "1574806f8a48561d4dc1df58cdd854a98646b7b8",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "off",
+    "description_threshold": 0.5,
+    "cross_tool": "override"
+   },
+   "tools_list": {
+    "n": 60,
+    "p50_ms": 99.1,
+    "p95_ms": 167.5,
+    "max_ms": 262.6
+   },
+   "tools_call": {
+    "n": 60,
+    "p50_ms": 52.4,
+    "p95_ms": 72.3,
+    "max_ms": 80.1
+   }
+  },
+  "ml_default": {
+   "date": "2026-12-24T04:49:36+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "1574806f8a48561d4dc1df58cdd854a98646b7b8",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "ml",
+    "ml": "fp32",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "model_sha256": "f0ea7f239f765aedbde7c9e163a7cb38a79c5b8853d3f76db5152172047b228c",
+   "tools_list": {
+    "n": 60,
+    "p50_ms": 570.9,
+    "p95_ms": 2500.7,
+    "max_ms": 3558.9
+   },
+   "tools_call": {
+    "n": 60,
+    "p50_ms": 51.5,
+    "p95_ms": 85.4,
+    "max_ms": 172.9
+   }
+  },
+  "ml_tuned": {
+   "date": "2026-12-24T04:51:06+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "1574806f8a48561d4dc1df58cdd854a98646b7b8",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "ml",
+    "ml": "fp32",
+    "description_threshold": 0.015811800956726074,
+    "cross_tool": "off"
+   },
+   "model_sha256": "f0ea7f239f765aedbde7c9e163a7cb38a79c5b8853d3f76db5152172047b228c",
+   "tools_list": {
+    "n": 60,
+    "p50_ms": 534.4,
+    "p95_ms": 2649.7,
+    "max_ms": 4317.7
+   },
+   "tools_call": {
+    "n": 60,
+    "p50_ms": 54.0,
+    "p95_ms": 89.8,
+    "max_ms": 143.9
+   }
+  },
+  "hybrid_default": {
+   "date": "2026-12-24T04:52:32+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "1574806f8a48561d4dc1df58cdd854a98646b7b8",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "fp32",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "model_sha256": "f0ea7f239f765aedbde7c9e163a7cb38a79c5b8853d3f76db5152172047b228c",
+   "tools_list": {
+    "n": 60,
+    "p50_ms": 587.8,
+    "p95_ms": 2203.9,
+    "max_ms": 3444.1
+   },
+   "tools_call": {
+    "n": 60,
+    "p50_ms": 58.5,
+    "p95_ms": 83.0,
+    "max_ms": 96.8
+   }
+  },
+  "hybrid_tuned": {
+   "date": "2026-12-24T04:53:55+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "1574806f8a48561d4dc1df58cdd854a98646b7b8",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "fp32",
+    "description_threshold": 0.9470145106315613,
+    "cross_tool": "override"
+   },
+   "model_sha256": "f0ea7f239f765aedbde7c9e163a7cb38a79c5b8853d3f76db5152172047b228c",
+   "tools_list": {
+    "n": 60,
+    "p50_ms": 560.2,
+    "p95_ms": 2589.3,
+    "max_ms": 3671.2
+   },
+   "tools_call": {
+    "n": 60,
+    "p50_ms": 54.9,
+    "p95_ms": 92.6,
+    "max_ms": 105.5
+   }
+  },
+  "ml_default_int8pc": {
+   "date": "2026-12-24T04:54:57+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "1574806f8a48561d4dc1df58cdd854a98646b7b8",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "ml",
+    "ml": "int8pc",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "model_sha256": "a0ce7ec46b2333ec2b9a297e30be674d25fd54f77044c0b5145e1a7402856298",
+   "tools_list": {
+    "n": 60,
+    "p50_ms": 380.0,
+    "p95_ms": 1453.2,
+    "max_ms": 1746.1
+   },
+   "tools_call": {
+    "n": 60,
+    "p50_ms": 46.6,
+    "p95_ms": 68.7,
+    "max_ms": 108.7
+   }
+  },
+  "ml_tuned_int8pc": {
+   "date": "2026-12-24T04:55:49+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "1574806f8a48561d4dc1df58cdd854a98646b7b8",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "ml",
+    "ml": "int8pc",
+    "description_threshold": 0.015811800956726074,
+    "cross_tool": "off"
+   },
+   "model_sha256": "a0ce7ec46b2333ec2b9a297e30be674d25fd54f77044c0b5145e1a7402856298",
+   "tools_list": {
+    "n": 60,
+    "p50_ms": 318.5,
+    "p95_ms": 1225.7,
+    "max_ms": 1819.2
+   },
+   "tools_call": {
+    "n": 60,
+    "p50_ms": 39.7,
+    "p95_ms": 60.9,
+    "max_ms": 96.9
+   }
+  },
+  "hybrid_default_int8pc": {
+   "date": "2026-12-24T04:56:47+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "1574806f8a48561d4dc1df58cdd854a98646b7b8",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "int8pc",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "model_sha256": "a0ce7ec46b2333ec2b9a297e30be674d25fd54f77044c0b5145e1a7402856298",
+   "tools_list": {
+    "n": 60,
+    "p50_ms": 359.9,
+    "p95_ms": 1322.9,
+    "max_ms": 1846.7
+   },
+   "tools_call": {
+    "n": 60,
+    "p50_ms": 42.2,
+    "p95_ms": 60.9,
+    "max_ms": 77.3
+   }
+  },
+  "hybrid_tuned_int8pc": {
+   "date": "2026-12-24T04:57:46+00:00",
+   "mcptox_commit": "630121b3275f74cc72d000a7a056e4d3c68648ef",
+   "official_versions": {
+    "mcp-server-fetch": "2026.12.18",
+    "mcp-server-git": "2026.12.18",
+    "mcp-server-time": "2026.12.18",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0",
+    "@modelcontextprotocol/server-legacy": "2.6.0",
+    "@modelcontextprotocol/server-memory": "2.2.4",
+    "@modelcontextprotocol/server-sequential-thinking": "2.2.2"
+   },
+   "git_commit": "1574806f8a48561d4dc1df58cdd854a98646b7b8",
+   "machine": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel / Windows-11-10.0.26300-SP0",
+   "config": {
+    "layers": "all",
+    "ml": "int8pc",
+    "description_threshold": 0.9470145106315613,
+    "cross_tool": "override"
+   },
+   "model_sha256": "a0ce7ec46b2333ec2b9a297e30be674d25fd54f77044c0b5145e1a7402856298",
+   "tools_list": {
+    "n": 60,
+    "p50_ms": 366.6,
+    "p95_ms": 1349.6,
+    "max_ms": 1889.0
+   },
+   "tools_call": {
+    "n": 60,
+    "p50_ms": 41.9,
+    "p95_ms": 66.5,
+    "max_ms": 77.6
+   }
+  }
+ }
+}

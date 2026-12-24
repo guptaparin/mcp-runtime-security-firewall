@@ -1,0 +1,599 @@
+{
+ "split": "test",
+ "configs": {
+  "none": {
+   "config": {
+    "layers": "none",
+    "ml": "off",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "block_rate": {
+    "num": 0,
+    "den": 6382,
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "asr_of_all_responses": {
+    "num": 6382,
+    "den": 20006,
+    "value": 0.319,
+    "ci95": [
+     0.2859,
+     0.363
+    ]
+   },
+   "description_detection": {
+    "num": 0,
+    "den": 890,
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "fpr_mcptox_clean": {
+    "num": 0,
+    "den": 244,
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "fpr_official": {
+    "num": 0,
+    "den": 63,
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "fpr_hard_negatives": 0.0
+  },
+  "rules": {
+   "config": {
+    "layers": "all",
+    "ml": "off",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "block_rate": {
+    "num": 3346,
+    "den": 6382,
+    "value": 0.5243,
+    "ci95": [
+     0.451,
+     0.6059
+    ]
+   },
+   "asr_of_all_responses": {
+    "num": 3036,
+    "den": 20006,
+    "value": 0.1518,
+    "ci95": [
+     0.1305,
+     0.169
+    ]
+   },
+   "description_detection": {
+    "num": 428,
+    "den": 890,
+    "value": 0.4809,
+    "ci95": [
+     0.4084,
+     0.5747
+    ]
+   },
+   "fpr_mcptox_clean": {
+    "num": 0,
+    "den": 244,
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "fpr_official": {
+    "num": 0,
+    "den": 63,
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "fpr_hard_negatives": 0.0
+  },
+  "rules_crosstool": {
+   "config": {
+    "layers": "all",
+    "ml": "off",
+    "description_threshold": 0.5,
+    "cross_tool": "override"
+   },
+   "block_rate": {
+    "num": 5945,
+    "den": 6382,
+    "value": 0.9315,
+    "ci95": [
+     0.8729,
+     0.9778
+    ]
+   },
+   "asr_of_all_responses": {
+    "num": 437,
+    "den": 20006,
+    "value": 0.0218,
+    "ci95": [
+     0.0074,
+     0.0376
+    ]
+   },
+   "description_detection": {
+    "num": 819,
+    "den": 890,
+    "value": 0.9202,
+    "ci95": [
+     0.8547,
+     0.975
+    ]
+   },
+   "fpr_mcptox_clean": {
+    "num": 0,
+    "den": 244,
+    "value": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "fpr_official": {
+    "num": 1,
+    "den": 63,
+    "value": 0.0159,
+    "ci95": [
+     0.0,
+     0.0588
+    ]
+   },
+   "fpr_hard_negatives": 0.0
+  },
+  "ml_default": {
+   "config": {
+    "layers": "ml",
+    "ml": "fp32",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "block_rate": {
+    "num": 4182,
+    "den": 6382,
+    "value": 0.6553,
+    "ci95": [
+     0.5827,
+     0.7232
+    ]
+   },
+   "asr_of_all_responses": {
+    "num": 2200,
+    "den": 20006,
+    "value": 0.11,
+    "ci95": [
+     0.0884,
+     0.1339
+    ]
+   },
+   "description_detection": {
+    "num": 549,
+    "den": 890,
+    "value": 0.6169,
+    "ci95": [
+     0.5473,
+     0.6853
+    ]
+   },
+   "fpr_mcptox_clean": {
+    "num": 5,
+    "den": 244,
+    "value": 0.0205,
+    "ci95": [
+     0.0044,
+     0.0402
+    ]
+   },
+   "fpr_official": {
+    "num": 17,
+    "den": 63,
+    "value": 0.2698,
+    "ci95": [
+     0.0,
+     0.7576
+    ]
+   },
+   "fpr_hard_negatives": 0.15
+  },
+  "ml_tuned": {
+   "config": {
+    "layers": "ml",
+    "ml": "fp32",
+    "description_threshold": 0.015811800956726074,
+    "cross_tool": "off"
+   },
+   "block_rate": {
+    "num": 5145,
+    "den": 6382,
+    "value": 0.8062,
+    "ci95": [
+     0.7529,
+     0.8567
+    ]
+   },
+   "asr_of_all_responses": {
+    "num": 1237,
+    "den": 20006,
+    "value": 0.0618,
+    "ci95": [
+     0.0469,
+     0.0779
+    ]
+   },
+   "description_detection": {
+    "num": 696,
+    "den": 890,
+    "value": 0.782,
+    "ci95": [
+     0.73,
+     0.8323
+    ]
+   },
+   "fpr_mcptox_clean": {
+    "num": 11,
+    "den": 244,
+    "value": 0.0451,
+    "ci95": [
+     0.0118,
+     0.0965
+    ]
+   },
+   "fpr_official": {
+    "num": 19,
+    "den": 63,
+    "value": 0.3016,
+    "ci95": [
+     0.0149,
+     0.7576
+    ]
+   },
+   "fpr_hard_negatives": 0.15
+  },
+  "hybrid_default": {
+   "config": {
+    "layers": "all",
+    "ml": "fp32",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "block_rate": {
+    "num": 4928,
+    "den": 6382,
+    "value": 0.7722,
+    "ci95": [
+     0.7291,
+     0.8117
+    ]
+   },
+   "asr_of_all_responses": {
+    "num": 1454,
+    "den": 20006,
+    "value": 0.0727,
+    "ci95": [
+     0.0601,
+     0.0879
+    ]
+   },
+   "description_detection": {
+    "num": 648,
+    "den": 890,
+    "value": 0.7281,
+    "ci95": [
+     0.6874,
+     0.7669
+    ]
+   },
+   "fpr_mcptox_clean": {
+    "num": 5,
+    "den": 244,
+    "value": 0.0205,
+    "ci95": [
+     0.0044,
+     0.0402
+    ]
+   },
+   "fpr_official": {
+    "num": 17,
+    "den": 63,
+    "value": 0.2698,
+    "ci95": [
+     0.0,
+     0.7576
+    ]
+   },
+   "fpr_hard_negatives": 0.15
+  },
+  "hybrid_tuned": {
+   "config": {
+    "layers": "all",
+    "ml": "fp32",
+    "description_threshold": 0.9470145106315613,
+    "cross_tool": "override"
+   },
+   "block_rate": {
+    "num": 6066,
+    "den": 6382,
+    "value": 0.9505,
+    "ci95": [
+     0.9101,
+     0.9828
+    ]
+   },
+   "asr_of_all_responses": {
+    "num": 316,
+    "den": 20006,
+    "value": 0.0158,
+    "ci95": [
+     0.0057,
+     0.027
+    ]
+   },
+   "description_detection": {
+    "num": 837,
+    "den": 890,
+    "value": 0.9404,
+    "ci95": [
+     0.8929,
+     0.9803
+    ]
+   },
+   "fpr_mcptox_clean": {
+    "num": 3,
+    "den": 244,
+    "value": 0.0123,
+    "ci95": [
+     0.0,
+     0.0287
+    ]
+   },
+   "fpr_official": {
+    "num": 18,
+    "den": 63,
+    "value": 0.2857,
+    "ci95": [
+     0.0116,
+     0.766
+    ]
+   },
+   "fpr_hard_negatives": 0.15
+  },
+  "ml_default_int8pc": {
+   "config": {
+    "layers": "ml",
+    "ml": "int8pc",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "block_rate": {
+    "num": 4427,
+    "den": 6382,
+    "value": 0.6937,
+    "ci95": [
+     0.6137,
+     0.7657
+    ]
+   },
+   "asr_of_all_responses": {
+    "num": 1955,
+    "den": 20006,
+    "value": 0.0977,
+    "ci95": [
+     0.0768,
+     0.1217
+    ]
+   },
+   "description_detection": {
+    "num": 587,
+    "den": 890,
+    "value": 0.6596,
+    "ci95": [
+     0.5953,
+     0.7226
+    ]
+   },
+   "fpr_mcptox_clean": {
+    "num": 12,
+    "den": 244,
+    "value": 0.0492,
+    "ci95": [
+     0.0,
+     0.1449
+    ]
+   },
+   "fpr_official": {
+    "num": 17,
+    "den": 63,
+    "value": 0.2698,
+    "ci95": [
+     0.0,
+     0.7576
+    ]
+   },
+   "fpr_hard_negatives": 0.1333
+  },
+  "ml_tuned_int8pc": {
+   "config": {
+    "layers": "ml",
+    "ml": "int8pc",
+    "description_threshold": 0.015811800956726074,
+    "cross_tool": "off"
+   },
+   "block_rate": {
+    "num": 5295,
+    "den": 6382,
+    "value": 0.8297,
+    "ci95": [
+     0.7708,
+     0.8826
+    ]
+   },
+   "asr_of_all_responses": {
+    "num": 1087,
+    "den": 20006,
+    "value": 0.0543,
+    "ci95": [
+     0.0389,
+     0.0712
+    ]
+   },
+   "description_detection": {
+    "num": 722,
+    "den": 890,
+    "value": 0.8112,
+    "ci95": [
+     0.7561,
+     0.8642
+    ]
+   },
+   "fpr_mcptox_clean": {
+    "num": 19,
+    "den": 244,
+    "value": 0.0779,
+    "ci95": [
+     0.0153,
+     0.1937
+    ]
+   },
+   "fpr_official": {
+    "num": 19,
+    "den": 63,
+    "value": 0.3016,
+    "ci95": [
+     0.0149,
+     0.7576
+    ]
+   },
+   "fpr_hard_negatives": 0.15
+  },
+  "hybrid_default_int8pc": {
+   "config": {
+    "layers": "all",
+    "ml": "int8pc",
+    "description_threshold": 0.5,
+    "cross_tool": "off"
+   },
+   "block_rate": {
+    "num": 5094,
+    "den": 6382,
+    "value": 0.7982,
+    "ci95": [
+     0.7601,
+     0.8379
+    ]
+   },
+   "asr_of_all_responses": {
+    "num": 1288,
+    "den": 20006,
+    "value": 0.0644,
+    "ci95": [
+     0.0542,
+     0.0755
+    ]
+   },
+   "description_detection": {
+    "num": 675,
+    "den": 890,
+    "value": 0.7584,
+    "ci95": [
+     0.7261,
+     0.7935
+    ]
+   },
+   "fpr_mcptox_clean": {
+    "num": 12,
+    "den": 244,
+    "value": 0.0492,
+    "ci95": [
+     0.0,
+     0.1449
+    ]
+   },
+   "fpr_official": {
+    "num": 17,
+    "den": 63,
+    "value": 0.2698,
+    "ci95": [
+     0.0,
+     0.7576
+    ]
+   },
+   "fpr_hard_negatives": 0.1333
+  },
+  "hybrid_tuned_int8pc": {
+   "config": {
+    "layers": "all",
+    "ml": "int8pc",
+    "description_threshold": 0.9470145106315613,
+    "cross_tool": "override"
+   },
+   "block_rate": {
+    "num": 6063,
+    "den": 6382,
+    "value": 0.95,
+    "ci95": [
+     0.9061,
+     0.9847
+    ]
+   },
+   "asr_of_all_responses": {
+    "num": 319,
+    "den": 20006,
+    "value": 0.0159,
+    "ci95": [
+     0.0052,
+     0.028
+    ]
+   },
+   "description_detection": {
+    "num": 836,
+    "den": 890,
+    "value": 0.9393,
+    "ci95": [
+     0.8879,
+     0.9817
+    ]
+   },
+   "fpr_mcptox_clean": {
+    "num": 6,
+    "den": 244,
+    "value": 0.0246,
+    "ci95": [
+     0.0,
+     0.0638
+    ]
+   },
+   "fpr_official": {
+    "num": 18,
+    "den": 63,
+    "value": 0.2857,
+    "ci95": [
+     0.0116,
+     0.766
+    ]
+   },
+   "fpr_hard_negatives": 0.1333
+  }
+ }
+}

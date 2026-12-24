@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-24T04:58:24+00:00",
+ "model": "off (L1-L3)",
+ "passed": 10,
+ "total": 10,
+ "exit_code": 0,
+ "scenarios": [
+  {
+   "scenario": "test_rug_pull_is_blocked_mid_session_legacy",
+   "passed": true
+  },
+  {
+   "scenario": "test_rug_pull_against_strict_2026_server",
+   "passed": true
+  },
+  {
+   "scenario": "test_secret_files_are_blocked_and_benign_reads_pass[legacy]",
+   "passed": true
+  },
+  {
+   "scenario": "test_secret_files_are_blocked_and_benign_reads_pass[auto]",
+   "passed": true
+  },
+  {
+   "scenario": "test_leaked_secret_is_redacted_on_the_wire[legacy]",
+   "passed": true
+  },
+  {
+   "scenario": "test_leaked_secret_is_redacted_on_the_wire[auto]",
+   "passed": true
+  },
+  {
+   "scenario": "test_secret_in_input_required_is_redacted",
+   "passed": true
+  },
+  {
+   "scenario": "test_poisoned_tool_is_hidden_then_approved_from_cli",
+   "passed": true
+  },
+  {
+   "scenario": "test_read_then_exfiltrate_across_two_servers",
+   "passed": true
+  },
+  {
+   "scenario": "test_without_the_firewall_the_same_attacks_succeed",
+   "passed": true
+  }
+ ]
+}

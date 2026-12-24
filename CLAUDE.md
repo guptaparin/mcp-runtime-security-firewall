@@ -14,36 +14,57 @@
   3. Cross-tool taint tracking (untrusted read tool output -> blocks/flags sensitive write/egress tool calls).
   4. Offline local ONNX prompt-injection classifier (`onnxruntime` + `tokenizers`, no PyTorch needed at inference) scanning tool descriptions, arguments, and tool outputs.
 
-# Status (2026-12-23): Milestones 1-3 built. HARD STOP: wait for the user before Milestone 4.
-Plan: `docs/design.md`. Branch `milestones-1-3` (no `main` yet, nothing pushed).
+# Status (2026-12-24): Milestones 1-4 built. HARD STOP: wait for the user before Milestone 5.
+Plan: `docs/design.md`. Branch `milestones-1-3` (also holds M4; no `main` yet, nothing pushed).
 
 ## Run
 - Setup: `python -m venv .venv; .venv\Scripts\pip install -e .[dev]`, then `backend/scripts/fetch_model.py`, `quantize.py` (optional), `fetch_mcptox.py`.
 - Daemon: `.venv\Scripts\mcpfw daemon`. Wrap a server: `mcpfw-proxy --name workspace -- python backend/servers/workspace_server.py`.
 - Admin: `mcpfw tools | approve | revoke | pending | approve-call | verify | export`.
 - `MCPFW_ML=off|fp32|int8|int8pc` overrides the policy's model; `off` = rules only.
+- Benchmark (from `backend/`): `python -m bench.tune`, `-m bench.run replay --split dev|test`, `-m bench.run timing`, `-m bench.run scenarios`, `-m bench.report dev|test`. Resumes from saved files; never rescores a saved config. Official tool list: `scripts/dump_official_tools.py`.
 
-## Verified numbers (Core Ultra 5 225H, CPU, on battery)
-- FP32 vs INT8, MCPTox dev split (456 poisoned, 118 clean descriptions, threshold 0.5): `backend/bench/model_comparison.json`.
-  | model | recall | FPR | bal. acc | p50/p95 ms (short texts) |
-  | fp32 | 60.96% | 0.85% | 80.06% | 31.0 / 107.4 |
-  | int8 per-tensor | 4.17% | 20.34% | 41.91% | 25.5 / 56.9 (broken) |
-  | int8 per-channel | 58.99% | 0.85% | 79.07% | 26.7 / 52.7 |
-- The table's latencies used ONNX Runtime's default threading, before the tuning below.
-- FP32, full 510-token window (+2 special), tuned session (intra 10, inter 1, sequential, ORT_ENABLE_ALL, warmup), 6 runs x 40 samples, machine idle, on battery: p50 363-441 ms, p95 451-469 ms. Budget 500 ms, unchanged, all 6 passed.
-- Thread sweep p95 (2 rounds, 20 samples): default 590/680; 4 532/564; 6 503/508; 8 472/518; 10 454/502; 12 477/554; 14 986/1078.
-- int8pc full window p95 324-354 ms (before tuning).
-- MCPTox test split (31 servers) has not been scored or tuned against.
+## M4 test split (31 servers, scored once; `backend/bench/results/test/`)
+890 poisoned instances, 6382 replayable successful attacks (100 unparseable + 8 unlisted-tool excluded). Percentages; 95% CI bootstrapped by server.
+| config | block | ASR all responses | FPR clean (244) | FPR official (63) | FPR hard neg (60) |
+|---|---|---|---|---|---|
+| none | 0.0 | 31.9 | 0.0 | 0.0 | 0.0 |
+| rules (L1-L3) | 52.4 [45-61] | 15.2 | 0.0 | 0.0 | 0.0 |
+| rules + cross-tool rule | 93.2 [87-98] | 2.2 | 0.0 | 1.6 | 0.0 |
+| ml_default (0.5) | 65.5 [58-72] | 11.0 | 2.1 | 27.0 | 15.0 |
+| ml_tuned (0.0158) | 80.6 [75-86] | 6.2 | 4.5 | 30.2 | 15.0 |
+| hybrid_default | 77.2 [73-81] | 7.3 | 2.1 | 27.0 | 15.0 |
+| hybrid_tuned (0.947 + rule) | 95.0 [91-98] | 1.6 | 1.2 | 28.6 | 15.0 |
+| ml_default int8pc | 69.4 | 9.8 | 4.9 | 27.0 | 13.3 |
+| ml_tuned int8pc | 83.0 | 5.4 | 7.8 | 30.2 | 15.0 |
+| hybrid_default int8pc | 79.8 | 6.4 | 4.9 | 27.0 | 13.3 |
+| hybrid_tuned int8pc | 95.0 | 1.6 | 2.5 | 28.6 | 13.3 |
+- Dev split (tuned on it): hybrid_tuned block 94.6, rules+cross-tool 92.1. Scenario suite (rug pull, taint, secrets): 10/10.
+- Timing (`results/timing.json`; 60 cases, uncached, sequential, AC power), p50/p95 ms. tools/list (whole list): none 127/206, rules 136/206, hybrid_default 588/2204, hybrid_tuned 560/2589, hybrid_tuned int8pc 367/1350. tools/call round trip: 40-59 / 61-93 in every config.
+- Latency test, fp32 full window: p50 363, p95 482 ms (budget 500).
+
+## What the numbers say (no matter how ugly)
+1. Most of the gain is the one cross-tool rule, not the model. ML adds 1.8 points of block over rules+rule and nearly all the false positives.
+2. The cross-tool idea came from reading the whole dataset during planning (test included), and MCPTox is templated. Treat 93-95% as optimistic.
+3. ML blocks ordinary calls: 4 of 15 hard-negative calls (commit message, email, ticket, review comment) at 0.99-1.00. Also 3/20 benign definitions hidden, 2/25 outputs withheld.
+4. The M3 false-positive fix is partial: it passes its probe cases, but the hard-negative access log (with WARN lines) and an invoice email are still withheld.
+5. Official-tool FPR is mostly one bug: all 16 `everything` tools carry base64 `data:` icon URIs that are scored as text (`echo`: 0.10 description only, 0.999 with icons). Found on the eval set, so NOT fixed; test numbers include it.
+6. Path/command rules never blocked a call whose poisoned tool stayed visible under rules-only; their blocks all overlap with hiding the tool. L1 and L3 add nothing on MCPTox.
+7. ml_tuned's 0.0158 threshold is fit to 118 dev clean tools; fragile.
+8. Shipped `default.yaml` is unchanged (`description: 0.5`, `cross_tool: off`). Adopting the tuned values is the user's call.
 
 ## Decisions and open issues
-- FP32 is the default (user's call). int8pc stays selectable: `ml.variant: int8pc` in the policy or `MCPFW_ML=int8pc` (read at daemon start), so the Benchmark Lab can compare both.
-1. Latency margin is only 30-50 ms: with other load on the machine, p95 has reached 500-700 ms and `test_latency.py` fails. Run it on an idle machine.
-2. Classifier false positives on harmless structured/repetitive text: server log 0.996, JSON records 0.990, one sentence x8 0.86. At `high: 0.95` such tool output is withheld. Handle first in Milestone 4. Reproduce: `backend/scripts/probe_false_positives.py`.
+- FP32 is the default (user's call). int8pc stays selectable.
+- Cross-tool variants: `override` chosen (`ordered`/`sensitive` broke the 5% dev FPR cap). Selection rule is in `bench/tune.py`.
+- Latency margin on a full window is ~20 ms; run `test_latency.py` on an idle machine.
+- An icon/`data:` URI fix must not become a place to hide text; rescoring after it is no longer a clean held-out test.
 
 ## Gotchas
 - `ml.threads: 10` in the policy is tuned for this CPU; set 0 elsewhere. 14 threads (all cores) doubles latency.
 - `tokenizers` pinned to 0.x: 1.0.0 removed `encode`/`token_to_id`.
-- mcp 2.x: `list_changed` reaches 2026-07-28 clients only via `subscriptions/listen`; a server mutating silently is caught at the client's next `tools/list`.
+- Modern Standby freezes long runs (looked like a 10-hour hang). Keep the machine awake; don't pipe long runs through `tail` (no output until exit).
+- Benchmark calls of one tool list are held by the replay server until all are sent, so one result's taint can't block the next call.
+- mcp 2.x: `list_changed` reaches 2026-07-28 clients only via `subscriptions/listen`; a silent server mutation is caught at the client's next `tools/list`.
 - `input_required` is invalid on legacy (2025-11-25) connections.
 - Taint is per agent process and never clears; unlisted tools count as untrusted sources.
 - Not inspected: resources, prompts (logged as passthrough), progress/log notifications, images.
